@@ -6,9 +6,9 @@ A lakeside take on Kakariko Village for [Herdr](https://herdr.dev). Your Claude 
 
 ## The world
 
-[![The whole map of Kakariko, with everyone at work](docs/world-map.webp)](docs/world-map.webp)
+[![A day over the whole map of Kakariko: day, sunset, night and dawn, with everyone at work](docs/world-day.webp)](docs/world-map.webp)
 
-Click the map to see it larger. In Herdr, drag to look around and use the mouse wheel to zoom.
+Click the map to see it larger, by day. In Herdr, drag to look around and use the mouse wheel to zoom.
 
 ## Install on another computer
 
