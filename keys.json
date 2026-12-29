@@ -1,0 +1,18 @@
+{
+  "layout:Larkwater": {
+    "ctrl-shift-j": "larkwater.focus",
+    "ctrl-shift-i": "larkwater.mode",
+    "ctrl-shift-b": {
+      "command": "layout.toggle",
+      "args": {
+        "id": "gauche"
+      }
+    },
+    "cmd-b": {
+      "command": "layout.toggle",
+      "args": {
+        "id": "gauche"
+      }
+    }
+  }
+}

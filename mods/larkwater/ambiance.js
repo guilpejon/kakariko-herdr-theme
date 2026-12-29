@@ -1,0 +1,199 @@
+// Village life (Lot 3), independent of the agents, drawn only while the « Animations » toggle is on:
+//   walkers on the road (peasant woman and farmer by day, a merchant when 2+ heroes work, a guard with a
+//   lantern at night), pausing between stops; hens pecking by the barn (asleep at night), a cat at the
+//   tavern door, a stag at the forest edge at dawn and dusk, sparrows circling over the fields, fish
+//   leaping in the river; the treasury in front of the town hall (coins = account A's weekly quota left)
+//   and fair pennants over the square the day before the weekly reset.
+// Walks are native linear `left`/`top` transitions, one leg at a time: a 1 s data timer only starts the
+// next leg (and flips the sprite) when one ends, so the cost is one redraw every few seconds.
+// Frame swaps (stand/step, peck, wings) use an opacity loop pushed far outside 0..1 so it clamps to an
+// almost instant switch instead of a slow crossfade.
+
+import { div, image, svg } from "./zoom.js";
+import { readQuotas, left as timeLeft } from "./kit.js";
+import { CREATURES } from "./creatures-data.js";
+import { FRONTS } from "./monde-data.js";
+import { t as tr } from "./i18n.js";
+
+const CRE = "mods/larkwater/art/creatures";
+const ART = "mods/larkwater/art";
+const TICK = 1000;
+
+const day = (ph) => ph === "jour" || ph === "aube" || ph === "crepuscule";
+const WALKERS = []; // villagers here are the heroes themselves
+const FISH = [[4080, 1010, 4200], [4220, 900, 5300]];
+const RIPPLES = [[790, 124, 10], [810, 180, 12], [796, 224, 10], [820, 150, 8], [1080, 380, 18], [1020, 524, 18], [1280, 730, 18], [1344, 816, 16], [1080, 1120, 18], [1320, 1280, 20], [1520, 1380, 20], [3920, 940, 24], [4060, 1000, 30], [4180, 900, 26], [4120, 1080, 28], [4280, 960, 24], [4000, 1040, 22], [2044, 848, 10], [2076, 848, 10]];
+const LIGHTS = [[3240, 440, 5200], [3420, 450, 6100], [4000, 960, 5700], [1700, 330, 6400], [1250, 760, 5900]];
+const TREASURY = [1330, 300];
+const FAIR = [[1508, 300], [1700, 300]];
+
+/** A near-instant swap between two frames: `b` shows half the period. */
+/** Where a walker really is now (its element glides natively towards the leg's end). */
+const at = (leg, now) => {
+  const k = leg.t1 > leg.t0 ? Math.max(0, Math.min(1, (now - leg.t0) / (leg.t1 - leg.t0))) : 1;
+  return [leg.a[0] + (leg.b[0] - leg.a[0]) * k, leg.a[1] + (leg.b[1] - leg.a[1]) * k];
+};
+
+/** The front cut-outs a sprite box is behind (drawn again above it): the same test as for heroes. */
+export function behind(b) {
+  return FRONTS.filter((fr) => b.fy + 3 < fr.z && b.x < fr.x + fr.w && b.x + b.w > fr.x && b.y < fr.y + fr.h && b.fy > fr.y);
+}
+
+const swap = (el, period) => el.loop("opacity", { from: -6, to: 7, period, easing: "linear" });
+/** Its partner: the other frame, hidden exactly while `swap` shows (both loops start on the same render). */
+const unswap = (el, period) => el.loop("opacity", { from: 7, to: -6, period, easing: "linear" });
+
+export class Ambiance {
+  constructor() {
+    this.walk = new Map(); // id -> { i, dir, leg: { a, b, t0, t1 }, face }
+    this.timer = null;
+    this.quota = null; // { left (0..100), resets (ms) }
+    this.qAt = 0;
+  }
+
+  /** Runs the 1 s timer while the village is animated and shown. */
+  watch(cx, on, ctx) {
+    this.ctx = ctx;
+    if (on && !this.timer) this.timer = cx.timer.every(TICK, (cx) => this.tick(cx));
+    else if (!on && this.timer) { this.timer.cancel(); this.timer = null; }
+    if (on && Date.now() - this.qAt > 60_000) this.loadQuota(cx);
+  }
+
+  loadQuota(cx) {
+    this.qAt = Date.now();
+    cx.spawn(async (cx) => {
+      try {
+        const [a] = await readQuotas();
+        const q = a?.week && !a.missing ? { left: 100 - a.week.used, resets: a.week.resets } : null;
+        if (JSON.stringify(q) !== JSON.stringify(this.quota)) { this.quota = q; cx.notify(); }
+      } catch {}
+    });
+  }
+
+  tick(cx) {
+    const now = Date.now();
+    let changed = false;
+    for (const w of WALKERS) {
+      const m = this.walk.get(w.id);
+      if (m && now >= m.leg.t1) { this.next(w, m, now); changed = true; }
+      // redraw when a walker passes behind or out from behind a building, a stall, the board...
+      if (m) {
+        const key = behind(this.box(w.id, m, now)).map((f) => f.key).join();
+        if (key !== m.depth) { m.depth = key; changed = true; }
+      }
+    }
+    if (now - this.qAt > 60_000) this.loadQuota(cx);
+    if (changed) cx.notify();
+  }
+
+  /** A walker's sprite box at its real position: { x, y, w, h, fy (feet) }. */
+  box(id, m, now) {
+    const p = CREATURES[id]?.debout ?? { w: 30, h: 60, ax: 15, ay: 59 };
+    const [x, y] = at(m.leg, now);
+    return { x: x - p.ax, y: y - p.ay, w: p.w, h: p.h, fy: y };
+  }
+
+  /** The next leg: a pause at a stop (2-7 s), then on to the neighbouring stop (back at the ends). */
+  next(w, m, now) {
+    const here = m.leg.b;
+    if (!m.paused) {
+      m.paused = true;
+      const wait = 2000 + ((now / 7) % 5000);
+      m.leg = { a: here, b: here, t0: now, t1: now + wait };
+      return;
+    }
+    m.paused = false;
+    if (m.i + m.dir < 0 || m.i + m.dir >= w.route.length) m.dir = -m.dir;
+    m.i += m.dir;
+    const b = w.route[m.i];
+    const d = Math.hypot(b[0] - here[0], b[1] - here[1]);
+    m.face = b[0] < here[0] ? "" : "-g"; // sprites face left; -g faces right
+    m.leg = { a: here, b, t0: now, t1: now + (d / w.speed) * 1000 };
+  }
+
+  /** Depth-sorted world elements: [{ z, el }]. */
+  things(night, phase, working) {
+    const out = [];
+    const n = night ? "-n" : "";
+    const now = Date.now();
+    const img = (kind, pose, face = "") => {
+      const p = CREATURES[kind]?.[pose];
+      return p ? image(`${CRE}/${kind}/${pose}${face}${n}.png`).absolute().left(-p.ax).top(-p.ay).w(p.w).h(p.h) : null;
+    };
+
+    // walkers
+    for (const w of WALKERS) {
+      if (!w.when(phase, working) || !CREATURES[w.id]) { this.walk.delete(w.id); continue; }
+      let m = this.walk.get(w.id);
+      if (!m) {
+        const i = Math.floor(w.route.length / 2);
+        m = { i, dir: 1, face: "", paused: true, leg: { a: w.route[i], b: w.route[i], t0: now, t1: now + 1500 } };
+        this.walk.set(w.id, m);
+      }
+      const moving = m.leg.a !== m.leg.b && now < m.leg.t1;
+      const [x, y] = m.leg.b;
+      // the transition is always declared: GPUI only animates a change made after it exists, so a
+      // transition added on the same render as the new target would just jump there
+      const dur = moving ? Math.max(16, m.leg.t1 - now) : 16;
+      const el0 = div().id(`pnj-${w.id}`).absolute().left(Math.round(x)).top(Math.round(y)).w(0).h(0)
+        .transition("left", { duration: dur, easing: "linear" }).transition("top", { duration: dur, easing: "linear" });
+      let el = el0;
+      const body = div().absolute().left(0).top(0).w(0).h(0)
+        .when(moving, (e) => e.loop("top", { from: 0, to: -2, period: 520 }))
+        .child(moving ? unswap(img(w.id, "debout", m.face), 700) : img(w.id, "debout", m.face))
+        .when(moving, (e) => e.child(swap(img(w.id, "pas", m.face), 700)));
+      el = el.child(div().absolute().left(-12).top(-4).w(24).h(8).rounded_full().bg("#00000033")).child(body);
+      if (w.lantern) {
+        const lx = m.face ? 15 : -15;
+        el = el.child(div().absolute().left(lx - 16).top(-46).size(32).rounded_full().bg("#ffb84a2e")
+          .loop("opacity", { from: 0.5, to: 1, period: 900 }));
+      }
+      // depth from where the walker really is now (the tick redraws when that changes sides)
+      const box = this.box(w.id, m, now);
+      out.push({ z: box.fy + 3, el, box });
+    }
+
+    // light on the water
+    RIPPLES.forEach(([x, y, w], i) => out.push({ z: 0, el: div().absolute().left(x).top(y).w(w).h(2).bg("#dff6ff").opacity(0.6)
+      .loop("opacity", { from: 0, to: night ? 0.45 : 0.85, period: 1700 + i * 310 }).loop("left", { from: x - 5, to: x + 5, period: 3400 + i * 420 }) }));
+    // drifting lights: at the shrine and over the lake, after dark
+    if (!day(phase) || phase === "crepuscule") LIGHTS.forEach(([fx, fy, per], k) => {
+      const pic = (f) => image(`${ART}/fee/${f}.png`).absolute().left(-15).top(-11).w(30).h(23);
+      out.push({ z: 900, el: div().absolute().left(fx).top(fy).w(0).h(0)
+        .loop("left", { from: fx - 30, to: fx + 30, period: per }).loop("top", { from: fy - 10, to: fy + 10, period: per / 2.6 })
+        .child(unswap(pic(k), 260)).child(swap(pic(3), 260)) });
+    });
+    // fish leaping: shown only near the top of the arc; a ring where it left the water
+    for (const [fx, fy, per] of FISH) {
+      out.push({ z: fy, el: div().absolute().left(fx).top(fy).w(0).h(0)
+        .child(div().absolute().left(-9).top(-3).w(18).h(6).rounded_full().border_1().border_color("#e6f6ffcc")
+          .loop("opacity", { from: 1, to: -5, period: per, easing: "linear" }))
+        .child(div().absolute().left(0).top(0).w(0).h(0).loop("top", { from: 6, to: -16, period: per, easing: "ease-out" })
+          .loop("opacity", { from: -5, to: 1.4, period: per, easing: "linear" })
+          .child(img("poisson", "saut"))) });
+    }
+    // the treasury: up to five coins, one per 20 % of account A's week left
+    if (false) {
+      const coins = Math.max(0, Math.min(5, Math.ceil(this.quota.left / 20)));
+      const [tx, ty] = TREASURY;
+      out.push({ z: ty + 3, el: div().id("tresor").absolute().left(tx - 14).top(ty - 12 - coins * 3).w(28).h(14 + coins * 3)
+        .tooltip(tr("treasury", this.quota.left))
+        .children(Array.from({ length: coins }, (_, i) => image(`${ART}/res-or.svg`).absolute().left(i % 2 ? 9 : 5).top(coins * 3 - i * 3).w(14).h(12))) });
+      // fair pennants over the square on the last day before the weekly reset
+      const left = this.quota.resets - now;
+      if (left > 0 && left < 24 * 3600e3) {
+        const [[ax, ay], [bx, by]] = FAIR;
+        const cols = ["#c8323a", "#e8c35a", "#3a6fc8", "#5aa04a"];
+        const flags = Array.from({ length: 9 }, (_, i) => {
+          const k = i / 8, x = ax + (bx - ax) * k, sag = Math.sin(Math.PI * k) * 14, y = ay + (by - ay) * k + sag;
+          return svg(`${ART}/fanion.svg`).absolute().left(x - 5).top(y).w(10).h(14).text_color(cols[i % 4])
+            .loop("top", { from: y, to: y + 2, period: 1600 + i * 90 });
+        });
+        out.push({ z: 0, el: div().id("foire").absolute().left(0).top(0).w(0).h(0)
+          .child(div().absolute().left(ax).top(ay).w(bx - ax).h(1).bg("#3a2a1a").tooltip(tr("fair", timeLeft(this.quota.resets))))
+          .children(flags) });
+      }
+    }
+    return out;
+  }
+}

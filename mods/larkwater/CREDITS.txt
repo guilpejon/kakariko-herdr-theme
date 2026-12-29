@@ -1,0 +1,6 @@
+Larkwater, a village theme for Herdr. Personal use only: do not publish.
+
+Land, buildings, characters, animals, skies, fire, smoke, water, rain and snow: from image sheets supplied by the owner.
+The code began as a copy of the World of Codecraft theme for Herdr; a few small icons and status gems still come from it.
+Fonts: Alegreya Sans, Cinzel, Jacquard 24 and Jersey 15, under the SIL Open Font License (see fonts/).
+Weather by Open-Meteo.com (CC BY 4.0). Approximate position by ipwho.is.
