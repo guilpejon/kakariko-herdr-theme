@@ -1,5 +1,6 @@
 // What each building does. One click: it bounces. Double-click: it opens its door.
 // An agent that isn't installed is never started: a note says how to get it instead.
+import { pickSky } from "./cieux.js";
 import { run, knownAgents, notify, spaces, pickFolder, exec } from "herdr";
 
 /** Codex also comes inside the ChatGPT app for Mac, where the shell doesn't find it. */
@@ -32,7 +33,7 @@ async function openFolder() {
   if (folder) run("space.new", { folder });
 }
 
-/** building -> what a double-click does (`sky` is the village's own). The cottages only bounce. */
+/** building -> what a double-click does. The cottages only bounce. */
 export const DOORS = {
   hall: { what: "new Claude session", go: () => startAgent("claude") },
   forge: { what: "new Codex session", go: () => startAgent("codex") },
@@ -44,7 +45,7 @@ export const DOORS = {
   ranch: { what: "open a folder as a project", go: openFolder },
   market: { what: "every command", go: () => run("app.palette", {}) },
   hut: { what: "go to the next session", go: () => run("agent.next", {}) },
-  windmill: { what: "preview the next sky", sky: true },
+  windmill: { what: "choose the sky", go: pickSky },
 };
 
 /** The bounce: the building grows a touch from the ground up, then settles more slowly. Never smaller than life, so the painted

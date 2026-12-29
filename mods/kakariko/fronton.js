@@ -5,15 +5,18 @@
 // Gold, Wood and Fair are an optional cduo integration: they only appear when the quota
 // files exist (see readQuotas in kit.js); without them the header shows Heroes only. In the middle,
 // the district's banner and a parchment scroll with the district and quest. On the right,
-// the waiting-heroes button (click: go to the next one), then the hour plaque.
+// the waiting-heroes button (click: go to the next one), then the sky, the
+// temperature and the hour (click: the sky picker).
 
 import { div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { spaces, agents, run, props, layout, nextCommand, window as appWindow } from "herdr";
-import { VILLAGE, district, clip, heroOf, heroTitle, hourName, hhmm, isNight, readQuotas, left } from "./kit.js";
+import { VILLAGE, district, clip, heroOf, heroTitle, hourName, hhmm, readQuotas, left } from "./kit.js";
 import { gem, P, DECO, TEXTE, bar, pic, txt, button, mark, banner } from "./ui.js";
 import { DEMO_SPACES } from "./demo.js";
 import { t, detectLang } from "./i18n.js";
+import { LANDS, chooseSky, iconOf, pickedSky, skyReport } from "./ciel.js";
+import { pickSky } from "./cieux.js";
 
 // Immersive mode lives in the one layout: the big village (place-immersion) and the command panel
 // (commande) are shown, the bottom village (place) hidden, and the terminal (arene) shrinks to 400 px.
@@ -99,7 +102,6 @@ export default class Fronton {
     const busy = all.filter((a) => a.status === "working").length;
     const win = appWindow();
     const mac = (win?.platform ?? "macos") === "macos" && !win?.fullscreen;
-    const night = isNight(this.now);
     const resets = this.q.map((q) => q.week?.resets).filter(Boolean);
     const fair = resets.length ? left(Math.min(...resets)) : "";
     const gold = this.quota("A", t("gold"), pic("ic-or", 32, 24));
@@ -125,8 +127,17 @@ export default class Fronton {
       .child(txt(d.nom, 18, P.goldHi, 800).flex_none())
       .when(Boolean(name), (el) => el.child(txt("›", 17, P.dim, 800).flex_none()).child(txt(clip(name, 60), 16, P.cream, 700).min_w(0).truncate()))
       .when(Boolean(sp.branch), (el) => el.child(h_flex().flex_none().h(22).px(7).items_center().rounded(3).bg(P.well).child(txt(`⎇ ${sp.branch}`, 14, P.working, 700))));
+    // the real sky, always; a picked one is announced beside it, by the button that ends it
+    const sky = skyReport(), village = currentMode() !== "focus"; // without a village there is no sky to pick
+    const picked = village ? pickedSky() : null;
     const hour = h_flex().id("heure").flex_none().h(40).gap(6).px(6).items_center()
-      .child(pic(night ? "ic-lune" : "ic-soleil", 20, 20)).child(txt(hhmm(this.now), 20, P.goldHi, 800));
+      .tooltip(village ? `${sky.text}\nClick to choose the village's sky` : sky.text)
+      .when(village, (el) => el.cursor_pointer().on_mouse_down("left", (_e, cx) => cx.stop_propagation()).on_click(() => pickSky()))
+      .child(pic(`ic-${sky.icon}`, 20, 20))
+      .when(Boolean(sky.temp), (el) => el.child(txt(sky.temp, 20, P.cream, 800)))
+      .child(txt(hhmm(this.now), 20, P.goldHi, 800));
+    const back = picked && button("ciel-auto", [pic(`ic-${iconOf(picked)}`, 18, 18), txt(LANDS[picked].name, 16, P.muted, 700), pic("ic-close", 13, 11)],
+      () => chooseSky(null), { h: 28, tip: `You picked this sky for the village.\nClick to go back to the real one: ${sky.text}` });
 
     return div().id("fronton").size_full().relative().overflow_hidden().bg(P.well)
       .children(bar("poutre"))
@@ -140,6 +151,7 @@ export default class Fronton {
         .child(div().flex_1().min_w(0).flex().justify_center().when(Boolean(scroll), (el) => el.child(scroll)))
         .when(Boolean(alert), (el) => el.child(alert))
         .child(this.mode())
+        .when(Boolean(back), (el) => el.child(back))
         .child(hour));
   }
 }
