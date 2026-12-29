@@ -47,6 +47,6 @@ export const DOORS = {
   windmill: { what: "preview the next sky", sky: true },
 };
 
-/** The bounce: stretched from the ground up and never smaller than life, so the painted building stays covered.
- *  [width, height, ms to get there] */
-export const HOP = [[1.02, 1.1, 110], [1.07, 1.02, 120], [1.01, 1.055, 110], [1.03, 1.01, 100], [1, 1, 110]];
+/** The bounce: the building grows a touch from the ground up, then settles more slowly. Never smaller than life, so the painted
+ *  building stays covered. [size, ms to get there] */
+export const HOP = [[1.025, 240], [1, 460]];

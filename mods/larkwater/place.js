@@ -319,21 +319,25 @@ export default class Place {
   }
 
   bounce(k, cx, i = 0) {
+    if (i === 0 && this.hop?.k === k) return; // already moving: let it finish
     if (i === 0) this.hopTimer?.cancel?.();
     this.hop = i < HOP.length ? { k, i } : null;
-    if (this.hop) this.hopTimer = cx.timer.after(HOP[i][2], (cx) => this.bounce(k, cx, i + 1));
+    if (this.hop) this.hopTimer = cx.timer.after(HOP[i][1] + (i ? 60 : 0), (cx) => this.bounce(k, cx, i + 1)); // the last move ends before its picture goes
     cx.notify();
   }
 
-  /** The bouncing building, over its painted self. The one under the pointer is already there, unseen, so its picture is ready. */
+  /** The bouncing building, over its painted self. The one under the pointer is already there, unseen, so its picture is ready.
+   *  Pictures always keep their shape, so width and height move in step: centred, with the base pinned to the
+   *  ground, in a box with room to grow. */
   hops(land) {
     if (this.fade) return [];
     return [...new Set([this.near, this.hop?.k])].filter(Boolean).map((k) => {
-      const [x, y, w, h] = cutout(k, land), on = this.hop?.k === k, [sx, sy, ms] = on ? HOP[this.hop.i] : [1, 1, 1];
+      const [x, y, w, h] = cutout(k, land), on = this.hop?.k === k, [size, ms] = on ? HOP[this.hop.i] : [1, 1], room = 0.1;
       const move = { duration: ms, easing: "ease-in-out" };
-      let el = div().id(`saut-${k}-${land}`).absolute().left(x - (w * (sx - 1)) / 2).top(y - h * (sy - 1)).w(w * sx).h(h * sy).opacity(on ? 1 : 0.01);
-      for (const p of ["left", "top", "width", "height"]) el = el.transition(p, move);
-      return el.child(rawImage(`${MONDE}/bat-${k}-${land}.webp`).size_full());
+      return div().id(`saut-${k}-${land}`).absolute().left(x - w * room).top(y - h * room).w(w * (1 + 2 * room)).h(h * (1 + room))
+        .flex().items_end().justify_center().opacity(on ? 1 : 0.01)
+        .child(div().id(`saut-${k}-${land}-t`).flex_none().w(w * size).h(h * size).transition("width", move).transition("height", move)
+          .child(rawImage(`${MONDE}/bat-${k}-${land}.webp`).size_full()));
     });
   }
 
