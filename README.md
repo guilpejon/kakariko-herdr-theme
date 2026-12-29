@@ -1,8 +1,14 @@
 # Larkwater
 
-A lakeside village for [Herdr](https://herdr.dev). Your Claude Code sessions and terminals are its villagers: they fish, forge and study while they work, and rest by the fountain when they are done.
+A lakeside village for [Herdr](https://herdr.dev). Your Claude Code sessions and terminals are its villagers: they fish, write, water the garden and practise with the sword while a session works, and find somewhere to rest when it is idle.
 
-![Larkwater under six skies](preview.png)
+![Zelda leaves the notice board and Guru-Guru settles down by the fountain as their sessions go idle](docs/village.webp)
+
+## The world
+
+[![The whole map of Larkwater, with everyone at work](docs/world-map.webp)](docs/world-map.webp)
+
+Click the map to see it larger. In Herdr, drag to look around and use the mouse wheel to zoom.
 
 ## Install on another computer
 
@@ -24,6 +30,14 @@ To update, run `git pull && ./install.sh`. The version it replaces is kept in `b
 Each session is one person, who stays the same until it closes. Nobody appears twice until all ten are taken.
 
 To give a session someone else, click the name at the top of its terminal or the big portrait under the map, or right-click the villager. If that person already has a session, the two trade places.
+
+**At work**
+
+![All ten villagers at work](docs/villagers-working.webp)
+
+**At rest**
+
+![All ten villagers at rest](docs/villagers-resting.webp)
 
 | Who | While working | While idle |
 | --- | --- | --- |
@@ -62,6 +76,8 @@ Click a building and it bounces. Double-click it and it opens:
 If an agent isn't installed, a note says how to get it. On a Mac, the forge can also use the Codex that comes with the ChatGPT app. To change what a building does, edit `DOORS` in `mods/larkwater/portes.js`.
 
 ## The sky
+
+![The village at dawn, by day, at sunset, at night, in the rain, on a rainy night, in the snow and on a snowy night](docs/skies.webp)
 
 - **Dawn, day, sunset, night** follow the real sunrise and sunset where you are.
 - **Rain** falls when it is raining where you are. At night the village gets its own rainy look, with puddles and lit windows.
