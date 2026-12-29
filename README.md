@@ -15,8 +15,8 @@ Click the map to see it larger. In Herdr, drag to look around and use the mouse 
 You need Herdr (opened at least once), Python 3 and access to this private repository.
 
 ```sh
-gh repo clone guilpejon/zelda-herdr-theme
-cd zelda-herdr-theme
+gh repo clone guilpejon/kakariko-herdr-theme
+cd kakariko-herdr-theme
 ./install.sh
 herdr-app do layout.switch '{"name":"Kakariko"}'
 ```
