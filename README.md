@@ -9,8 +9,8 @@ A lakeside village for [Herdr](https://herdr.dev). Your Claude Code sessions and
 You need Herdr (opened at least once), Python 3 and access to this private repository.
 
 ```sh
-gh repo clone guilpejon/larkwater
-cd larkwater
+gh repo clone guilpejon/zelda-herdr-theme
+cd zelda-herdr-theme
 ./install.sh
 herdr-app do layout.switch '{"name":"Larkwater"}'
 ```

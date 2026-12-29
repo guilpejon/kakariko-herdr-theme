@@ -31,6 +31,7 @@ import { DEMO_LOG } from "./demo.js";
 import { commandPanel, MINI_INSET, MINI_H } from "./commande.js";
 import { LANDS, landShown, skyNow, tellSky, watchSky, weather } from "./ciel.js";
 import { falling } from "./temps.js";
+import { water } from "./eau.js";
 import { DOORS, HOP } from "./portes.js";
 import { cutout } from "./batiments-data.js";
 import { image as rawImage } from "gpui-kit";
@@ -333,8 +334,8 @@ export default class Place {
     return image(`${MONDE}/avant-${f.key}-${land}.webp`).absolute().left(f.x).top(f.y).w(f.w).h(f.h);
   }
 
-  tiles(land) {
-    return TILES.map((tl) => image(`${MONDE}/${land}-${tl.k}.webp`).absolute().left(tl.x).top(tl.y).w(tl.w).h(tl.h));
+  tiles(land, live) {
+    return [...TILES.map((tl) => image(`${MONDE}/${land}-${tl.k}.webp`).absolute().left(tl.x).top(tl.y).w(tl.w).h(tl.h)), ...water(land, live)];
   }
 
   /** The new sky's land fades in over the old one; people, animals and lights change half way. */
@@ -544,9 +545,9 @@ export default class Place {
     const layer = (id) => div().id(id).absolute().top(sh.glide[1] / Z).left(sh.glide[0] / Z).w(WORLD.w).h(WORLD.h)
       .transition("left", glide).transition("top", glide);
     const scene = layer("monde")
-      .children(this.tiles(this.land))
+      .children(this.tiles(this.land, this.live && !hidden))
       .when(Boolean(this.fade), (el) => el.child(div().id(`fondu-${this.fade.to}`).absolute().left(0).top(0).w(WORLD.w).h(WORLD.h)
-        .opacity(this.fade.on ? 1 : 0.01).transition("opacity", { duration: 2400, easing: "ease-in-out" }).children(this.tiles(this.fade.to))))
+        .opacity(this.fade.on ? 1 : 0.01).transition("opacity", { duration: 2400, easing: "ease-in-out" }).children(this.tiles(this.fade.to, this.live && !hidden))))
       .children(this.hops(land))
       .children(this.glows(nightK))
       .children(this.hitboxes(this.live))
