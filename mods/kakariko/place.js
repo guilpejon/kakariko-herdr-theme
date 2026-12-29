@@ -81,7 +81,7 @@ export default class Place {
     this.sig = "";
     this.act = new Activites(); // what each hero does while working (Claude Code hook)
     this.betes = new Betes();
-    this.skulltula = new Skulltula(); // one a night, somewhere in the grass
+    this.skulltula = new Skulltula(); // one a night, hidden behind something
     this.oiseaux = new Oiseaux(); // far birds in the clear skies
     this.z = 1; // the zoom: 1 = the usual size
     this.busy = false; // true during a zoom or a slide: the view follows the hand, without gliding
@@ -537,7 +537,7 @@ export default class Place {
     const birds = this.live && !hidden && hasBirds(this.land);
     this.oiseaux.watch(cx, birds);
     life.push(...this.betes.things(nightHeroes, this.busy, frozen(land)));
-    life.push(...this.skulltula.things(cx, nightHeroes, this.busy, this.live && !hidden));
+    life.push(...this.skulltula.things(cx, nightHeroes && !this.fade ? land : null, this.live && !hidden));
     things.push(...life, { z: MILL.z, el: this.sails(look) }, stableHorse(land, this.live && !hidden), ...fires(geo, this.live && !hidden), waterfall(land, this.live && !hidden), fountain(land, this.live && !hidden),
       ...decor(land, look, this.live && !hidden), ...(this.live && !hidden ? bestioles(land, look) : []));
     const covered = new Set(life.flatMap((th) => (th.box ? behind(th.box) : [])));
