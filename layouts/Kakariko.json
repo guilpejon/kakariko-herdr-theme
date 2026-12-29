@@ -49,6 +49,7 @@
         {
           "id": "gauche",
           "type": "column",
+          "gap": 6,
           "size": {
             "px": 262
           },
@@ -88,6 +89,7 @@
         {
           "id": "droite",
           "type": "column",
+          "gap": 6,
           "children": [
             {
               "id": "place-immersion",
@@ -221,7 +223,7 @@
       "id": "place",
       "type": "block",
       "size": {
-        "px": 350
+        "px": 356
       },
       "content": {
         "mod": "kakariko",

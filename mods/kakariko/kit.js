@@ -2,7 +2,6 @@
 // every agent becomes (race from its address, class from its program), the
 // hour of the day, the Claude quota fountains, and small wood/iron/parchment parts.
 
-import { phaseAt } from "./ciel.js";
 import { div, image, svg, PathBuilder, Background } from "gpui-kit";
 import { h_flex } from "gpui-base";
 import { home, readTextFile, panes, shared, setShared } from "herdr";
@@ -137,9 +136,6 @@ export function hourName(d) {
   HOURS.forEach((at, i) => { if (h >= at) n = i; });
   return t("hours")[n];
 }
-
-/** Lamps out, or not yet: anything but full day. */
-export const isNight = (d) => phaseAt(d) !== "jour";
 
 export const hhmm = (d) => `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 

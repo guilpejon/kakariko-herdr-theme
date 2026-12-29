@@ -29,9 +29,10 @@ import { t as tr, detectLang } from "./i18n.js";
 import { Activites } from "./activite.js";
 import { Ambiance, behind } from "./ambiance.js";
 import { commandPanel, MINI_INSET, MINI_H } from "./commande.js";
-import { LANDS, landShown, skyNow, tellSky, watchSky, weather } from "./ciel.js";
+import { LANDS, landShown, pickedSky, skyNow, tellSky, tellWeather, watchSky } from "./ciel.js";
 import { falling } from "./temps.js";
 import { bestioles, decor } from "./bestioles.js";
+import { Oiseaux, hasBirds } from "./oiseaux.js";
 import { frozen, water } from "./eau.js";
 import { pickCharacter } from "./choix.js";
 import { DOORS, HOP } from "./portes.js";
@@ -41,6 +42,7 @@ import { image as rawImage } from "gpui-kit";
 const ART = "mods/kakariko/art";
 const MONDE = `${ART}/monde`;
 const PANEL = 262; // command panel width (lines up with the quest board)
+const EDGE = 6; // the strip's margin and the gap after its panel: the same as the row above it ("bourg" in the layout)
 const RANK = { blocked: 0, done: 1, working: 2, idle: 3, garde: 4 };
 const NOTICE_MS = 8000; // how long "has finished" stays
 const FADE_MS = 600;
@@ -78,6 +80,7 @@ export default class Place {
     this.sig = "";
     this.act = new Activites(); // what each hero does while working (Claude Code hook)
     this.betes = new Betes();
+    this.oiseaux = new Oiseaux(); // far birds in the clear skies
     this.z = 1; // the zoom: 1 = the usual size
     this.busy = false; // true during a zoom or a slide: the view follows the hand, without gliding
     this.shift = [0, 0]; // the part of the camera that moves at once, in screen px; the rest glides (camera.js)
@@ -116,7 +119,7 @@ export default class Place {
       const tab = a.tab_name && !/^\d+$/.test(a.tab_name) ? a.tab_name : a.title;
       const where = [district({ id: a.space, name: a.space_name }).nom, tab].filter(Boolean).join(" · ");
       const sign = pic(blocked ? "marque-quete" : "marque-rendu", blocked ? 9 : 11, 16);
-      return h_flex().id(`avis-${a.address}-${a.status}-${at}`).w(Math.min(320, this.w - (props()?.immersion ? 0 : PANEL) - 20)).gap(8).px(8).py(5).items_center()
+      return h_flex().id(`avis-${a.address}-${a.status}-${at}`).w(Math.min(320, this.w - (props()?.immersion ? 0 : PANEL + EDGE) - 20)).gap(8).px(8).py(5).items_center()
         .rounded(3).bg(C.parch).border_2().border_color(blocked ? C.wax : C.woodDark).cursor_pointer().hover((s) => s.bg(C.cream))
         .opacity(!demo && !blocked && now - at >= NOTICE_MS ? 0 : 1).transition("opacity", { duration: FADE_MS, easing: "ease-in-out" })
         .tooltip(`${heroTitle(h)} · ${h.prog}\n${own?.at ?? placeName(h.cls)} · ${hhmm(new Date(at))}\n${tr("goThere")}`)
@@ -334,8 +337,7 @@ export default class Place {
 
   open(k, cx) {
     const d = DOORS[k];
-    if (d?.sky) this.nextSky(cx);
-    else if (d) cx.spawn(async () => { try { await d.go(); } catch (e) { console.log(`kakariko: ${k}: ${e?.message ?? e}`); } });
+    if (d) cx.spawn(async () => { try { await d.go(); } catch (e) { console.log(`kakariko: ${k}: ${e?.message ?? e}`); } });
   }
 
   bounce(k, cx, i = 0) {
@@ -380,15 +382,6 @@ export default class Place {
       after(3500, () => { this.land = f.to; this.fade = null; });
     }
     return this.fade?.half ? this.fade.to : this.land;
-  }
-
-  /** Look at another sky for three minutes, then back to the real one. */
-  nextSky(cx) {
-    const all = [null, ...Object.keys(LANDS)];
-    this.forced = all[(all.indexOf(this.forced ?? null) + 1) % all.length];
-    this.forcedTimer?.cancel?.();
-    this.forcedTimer = this.forced ? cx.timer.after(180_000, (cx) => { this.forced = null; cx.notify(); }) : null;
-    cx.notify();
   }
 
   // ---------------------------------------------------------------- the panel
@@ -476,10 +469,11 @@ export default class Place {
     const at = new Date(this.now);
     if (typeof props()?.heure === "number") at.setHours(props().heure, 0); // demo: another time of day
     if (!props()?.demo && !this.hidden()) watchSky(cx);
-    const sk = skyNow(at, this.forced);
+    const sk = skyNow(at, props()?.demo ? null : pickedSky());
     const land = this.turn(cx, sk.land), look = LANDS[land];
     const nightK = look.glow, nightHeroes = Boolean(look.night), geo = look.geo === "nuit";
     tellSky(land);
+    if (!props()?.demo && !this.hidden()) tellWeather(at);
 
     this.live = shared("kakariko.anim") !== false;
     if (!this.live) for (const m of this.mob.values()) m.legs = [];
@@ -499,7 +493,7 @@ export default class Place {
     const sel = units.find((u) => u.a.address === (f?.agent ?? f?.terminal)) ?? units.find((u) => u.a.focused) ?? null;
     // immersive layout: the command panel is its own block (role "commande"), the village takes the full width
     const imm = Boolean(props()?.immersion);
-    const vwPx = Math.max(200, this.w - (imm ? 0 : PANEL)), vh = this.h ?? WORLD.h;
+    const vwPx = Math.max(200, this.w - (imm ? 0 : PANEL + EDGE)), vh = this.h ?? WORLD.h;
     this.z = Math.max(this.zMin(vwPx, vh), Math.min(3, this.z));
     const Z = this.z, vw = vwPx / Z; // the view, in village units
     if (imm) this.bridge(units, vw);
@@ -538,6 +532,8 @@ export default class Place {
     this.amb.watch(cx, this.live && !hidden, { phase: sk.phase });
     const life = this.live ? this.amb.things(nightHeroes, sk.phase, working, frozen(land)) : [];
     this.betes.watch(cx, this.live && !hidden);
+    const birds = this.live && !hidden && hasBirds(this.land);
+    this.oiseaux.watch(cx, birds);
     life.push(...this.betes.things(nightHeroes, this.busy, frozen(land)));
     things.push(...life, { z: MILL.z, el: this.sails(look) }, stableHorse(land, this.live && !hidden), ...fires(geo, this.live && !hidden), waterfall(land, this.live && !hidden), fountain(land, this.live && !hidden),
       ...decor(land, look, this.live && !hidden), ...(this.live && !hidden ? bestioles(land, look) : []));
@@ -576,6 +572,7 @@ export default class Place {
       .children(this.tiles(this.land, this.live && !hidden))
       .when(Boolean(this.fade), (el) => el.child(div().id(`fondu-${this.fade.to}`).absolute().left(0).top(0).w(WORLD.w).h(WORLD.h)
         .opacity(this.fade.on ? 1 : 0.01).transition("opacity", { duration: 2400, easing: "ease-in-out" }).children(this.tiles(this.fade.to, this.live && !hidden))))
+      .children(birds ? [this.oiseaux.layer(this.land, Boolean(this.fade), this.busy)] : [])
       .children(this.hops(land))
       .children(this.glows(nightK))
       .children(this.hitboxes(this.live))
@@ -588,11 +585,11 @@ export default class Place {
 
     const panel = imm ? null : commandPanel(PANEL, this.minimap(units, vw), sel, { on: this.live, toggle: () => setShared("kakariko.anim", !this.live) });
 
-    return h_flex().id("place").size_full().bg(C.slate)
+    const strip = h_flex().id("place").size_full().bg(C.slate)
       .on_size_change((s, cx) => {
         if (Math.abs(s.width - this.w) > 10 || s.height !== this.h) { this.w = s.width; this.h = s.height; cx.notify(); }
       })
-      .when(!imm, (el) => el.child(panel))
+      .when(!imm, (el) => el.bg("#0c120f").gap(EDGE).child(panel))
       .child(div().id("vue").flex_1().h_full().relative().overflow_hidden().bg(look.back) // the grass colour, so no seam shows between tiles
        
         .on_scroll_wheel((e, cx) => {
@@ -623,6 +620,8 @@ export default class Place {
         .child(world)
         .child(this.notices(list))
         .child(this.zoomBar(vwPx, vh)));
+    // in the workshop the strip keeps the margins of the row above, so both columns line up
+    return imm ? strip : div().size_full().px(EDGE).pb(EDGE).bg("#0c120f").child(strip);
   }
 
   // ---------------------------------------------------------------- zoom
@@ -666,16 +665,9 @@ export default class Place {
   zoomBar(vwPx, vh) {
     const b = (id, label, tip, fn) => button(id, txt(label, 15, P.cream, 800), fn, { tip });
     return h_flex().id("zoom").absolute().right(10).top(8).gap(4).on_mouse_down("left", stop)
-      .child(b("ciel", this.forced ? LANDS[this.forced].name : weather() ? `${weather().temp}°` : "Sky", this.skyTip(), (_e, cx) => this.nextSky(cx)))
       .child(b("zoom-moins", "−", "Zoom out (scroll down)", (_e, cx) => this.zoomBy(1 / 1.3, null, vwPx, vh, cx)))
       .child(b("zoom-cent", `${Math.round((this.goal?.z ?? this.z) * 100)}%`, "Back to normal size, on the selected villager", (_e, cx) => { this.manual = false; this.zoomTo(1, null, vwPx, vh, cx); }))
       .child(b("zoom-plus", "+", "Zoom in (scroll up)", (_e, cx) => this.zoomBy(1.3, null, vwPx, vh, cx)));
-  }
-
-  skyTip() {
-    const w = weather(), now = LANDS[this.fade?.to ?? this.land ?? "jour"].name;
-    if (this.forced) return `Preview: ${now}, for three minutes. Click for the next sky.`;
-    return `${now}${w ? `, ${w.temp}° outside` : ", no weather yet"}${typeof w?.cold === "number" ? `. Snow comes at ${Math.round(w.cold)}° or colder.` : "."} Click to preview the other skies.`;
   }
 
   /** The windmill sails: colour layers turning together, natively. */

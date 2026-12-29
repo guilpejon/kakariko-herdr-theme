@@ -4,7 +4,7 @@
 // Only a position rounded to 0.1 degree (about 10 km) is sent. Nothing is fetched while the village is hidden.
 import { shared, setShared, window as win } from "herdr";
 
-const KEY = "kakariko.meteo", STORE = "kakariko.sky";
+const KEY = "kakariko.meteo", STORE = "kakariko.sky", REPORT = "kakariko.weather", PICK = "kakariko.skypick";
 const MIN = 60e3, HOUR = 60 * MIN, DAY = 24 * HOUR;
 const COLD_SHARE = 0.05; // "cold enough for snow" = the coldest 5 % of the last year's hours…
 const COLD_MAX = 18; // …but never above this, however warm the place
@@ -23,7 +23,8 @@ export const LANDS = {
 
 let M = null; // { lat, lon, placeAt, temp, code, wet, at, rise, set (minutes of the day), cold, coldAt }
 let tryAt = 0, wasCold = false;
-const load = () => { if (!M) { try { M = JSON.parse(localStorage.getItem(KEY) ?? "null") ?? {}; } catch { M = {}; } } return M; };
+// Every block shares this module but has its own localStorage: one that finds nothing leaves M for the village to read.
+const load = () => { if (!M) { try { M = JSON.parse(localStorage.getItem(KEY) ?? "null"); } catch {} } return M ?? {}; };
 const fresh = () => load().at && Date.now() - M.at < 2 * HOUR; // older news is no news
 const json = async (url) => { const r = await fetch(url); if (!r.ok) throw new Error(`${r.status}`); return r.json(); };
 const minutes = (unix) => { const d = new Date(unix * 1000); return d.getHours() * 60 + d.getMinutes(); };
@@ -32,6 +33,7 @@ const minutes = (unix) => { const d = new Date(unix * 1000); return d.getHours()
 export function watchSky(cx) {
   const now = Date.now();
   load();
+  M ??= {};
   if (!win() || now < tryAt || (M.at && now - M.at < 15 * MIN)) return;
   tryAt = now + 45e3; // a request dies with its block (layout switched meanwhile): then simply ask again
   cx.spawn(async (cx) => {
@@ -62,8 +64,8 @@ export function watchSky(cx) {
 }
 
 /** aube, jour, soir or nuit: around the real sunrise and sunset, or at usual hours until they are known. */
-export function phaseAt(d) {
-  const { rise = 6 * 60 + 20, set = 18 * 60 + 20 } = load(), t = d.getHours() * 60 + d.getMinutes();
+export function phaseAt(d, sun = load()) {
+  const { rise = 6 * 60 + 20, set = 18 * 60 + 20 } = sun, t = d.getHours() * 60 + d.getMinutes();
   if (t >= rise - 40 && t < rise + 60) return "aube";
   if (t >= set - 60 && t < set + 40) return "soir";
   return t >= rise + 60 && t < set - 60 ? "jour" : "nuit";
@@ -73,7 +75,7 @@ export function phaseAt(d) {
 const raining = (c) => (c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95;
 const snowing = (c) => (c >= 71 && c <= 77) || c === 85 || c === 86;
 
-/** What the village shows at `d`: { land, fx, phase }. `forced` previews one look. */
+/** What the village shows at `d`: { land, fx, phase }. `forced`: the sky picked instead. */
 export function skyNow(d, forced = null) {
   const phase = phaseAt(d);
   if (forced) return { land: forced, fx: LANDS[forced].fx ?? null, phase: LANDS[forced].night ? "nuit" : forced === "aube" ? "aube" : forced === "soir" ? "crepuscule" : "jour" };
@@ -88,8 +90,27 @@ export function skyNow(d, forced = null) {
   return { land, fx: snow ? "neige" : rain ? "pluie" : null, phase: phase === "soir" ? "crepuscule" : phase };
 }
 
-export const weather = () => (fresh() ? { temp: Math.round(M.temp), cold: M.cold } : null);
-
 /** The other blocks (minimap, header) follow the village through the shared store. */
 export const tellSky = (land) => { if (shared(STORE) !== land) setShared(STORE, land); };
 export const landShown = () => { const l = shared(STORE); return LANDS[l] ? l : phaseAt(new Date()); };
+
+/** The sky the person picked (cieux.js), or null for the real one. It stays until they go back to automatic. */
+export const pickedSky = () => { const l = shared(PICK); return LANDS[l] ? l : null; };
+export const chooseSky = (land) => setShared(PICK, land);
+
+/** The real weather, told by the village on screen for the header and the picker. */
+export function tellWeather(d) {
+  if (!fresh()) return; // the last report stays, and says how old it is
+  const r = { temp: Math.round(M.temp), at: M.at, fx: skyNow(d).fx, rise: M.rise, set: M.set };
+  if (JSON.stringify(shared(REPORT)) !== JSON.stringify(r)) setShared(REPORT, r);
+}
+
+export const iconOf = (land) => LANDS[land].fx ?? (LANDS[land].night ? "lune" : "soleil");
+
+/** The real sky, whatever was picked: { icon, temp (or null), text }. */
+export function skyReport() {
+  const r = shared(REPORT) ?? {}, known = typeof r.temp === "number" && Date.now() - r.at < 2 * HOUR; // the village may have been hidden for long
+  const phase = phaseAt(new Date(), typeof r.rise === "number" ? r : load());
+  const land = known && r.fx ? (phase === "nuit" ? `${r.fx}-nuit` : r.fx) : phase;
+  return { icon: iconOf(land), temp: known ? `${r.temp}°` : null, text: `${LANDS[land].name}, ${known ? `${r.temp}° outside` : "no weather yet"}` };
+}

@@ -5,6 +5,7 @@
 //   pane     a pane's header: a stitched leather band with the hero working in it
 //   commande the command panel as its own block (immersive layout: under the board, beside the terminal)
 //   choix    the character picker, a popup (choix.js)
+//   cieux    the sky picker, a popup (cieux.js)
 //   rail     one side of the carved frame around the terminals (props.side: top, bottom, left, right)
 
 import { View, div } from "gpui-kit";
@@ -15,6 +16,7 @@ import Place from "./place.js";
 import PaneHead from "./pane.js";
 import { Commande } from "./commande.js";
 import { Choix } from "./choix.js";
+import { Cieux } from "./cieux.js";
 import { rail } from "./ui.js";
 
 class Rail {
@@ -22,7 +24,7 @@ class Rail {
   render() { return rail(this.side); }
 }
 
-const ROLES = { fronton: Fronton, tableau: Tableau, place: Place, pane: PaneHead, rail: Rail, commande: Commande, choix: Choix };
+const ROLES = { fronton: Fronton, tableau: Tableau, place: Place, pane: PaneHead, rail: Rail, commande: Commande, choix: Choix, cieux: Cieux };
 
 export default class Kakariko extends View {
   init(p, cx) {
