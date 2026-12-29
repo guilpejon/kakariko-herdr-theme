@@ -20,9 +20,9 @@ const HERD = [
   { id: "poussin3", sp: "poussin", area: [480, 788, 540, 812], speed: 20, rest: [1, 5] },
   { id: "poule3", sp: "poule", area: [2506, 404, 2586, 432], speed: 16, rest: [3, 9], alt: ["picore", "ailes"] },
   { id: "poule4", sp: "poule", area: [1710, 1128, 1790, 1152], speed: 16, rest: [3, 9], alt: ["picore", "ailes"] },
-  { id: "cerf", sp: "cerf", area: [3122, 960, 3222, 1000], speed: 18, rest: [6, 15] },
-  { id: "cerf2", sp: "cerf", area: [3698, 718, 3778, 750], speed: 18, rest: [6, 15] },
-  { id: "cerf3", sp: "cerf", area: [1950, 360, 2040, 384], speed: 18, rest: [6, 15] },
+  { id: "mouton6", sp: "mouton", area: [3122, 960, 3222, 1000], speed: 9, rest: [8, 21] },
+  { id: "chat2", sp: "chat", area: [3698, 718, 3778, 750], speed: 24, rest: [10, 26], night: "dort" },
+  { id: "mouton7", sp: "mouton", area: [1950, 360, 2040, 384], speed: 9, rest: [8, 21] },
   { id: "chat", sp: "chat", area: [1920, 936, 2010, 954], speed: 24, rest: [10, 26], night: "dort" },
   { id: "chien", sp: "chien", area: [2380, 866, 2500, 884], speed: 40, rest: [2, 7] },
   // beetles: gone when it snows
