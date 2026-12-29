@@ -140,10 +140,10 @@ If an agent isn't installed, a note says how to get it. On a Mac, the forge can 
 
 ## Install
 
-You need Herdr (opened at least once), Python 3 and access to this private repository.
+You need Herdr (opened at least once) and Python 3.
 
 ```sh
-gh repo clone guilpejon/kakariko-herdr-theme
+git clone https://github.com/guilpejon/kakariko-herdr-theme.git
 cd kakariko-herdr-theme
 ./install.sh
 herdr-app do layout.switch '{"name":"Kakariko"}'
@@ -165,4 +165,4 @@ To update, run `git pull && ./install.sh`. The version it replaces is kept in `b
 
 Switch to another layout, then delete `mods/kakariko`, `layouts/Kakariko.*` and `themes/Kakariko.json` from Herdr's folder.
 
-Personal use only. See [CREDITS](mods/kakariko/CREDITS.txt).
+Based on [World of Codecraft](https://github.com/kevinpardo/world-of-codecraft) by Kevin Pardo, under the [MIT License](mods/kakariko/LICENSE-world-of-codecraft.txt). See [CREDITS](mods/kakariko/CREDITS.txt).
