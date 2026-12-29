@@ -2,7 +2,7 @@
 // Six flames shown in turn by native loops; each fire has its own rhythm so they never move together.
 import { div, image } from "./zoom.js";
 import { frame } from "./betes.js";
-const DIR = "mods/larkwater/art/monde", RATIO = 76 / 96;
+const DIR = "mods/kakariko/art/monde", RATIO = 76 / 96;
 // [centre x, foot y, height]: the bowls are not quite in the same place by day and by night
 const DAY = [[1636, 278, 46], [1799.0, 278, 46], [3262, 341.0, 46], [3440, 341.0, 46], [2621.0, 776, 31.0]], NIGHT = [[1634, 264, 42], [1799.0, 264, 42], [3262, 343.0, 41.0], [3423.0, 343.0, 41.0], [2608, 782, 38]];
 const STEP = [105, 122, 114, 98, 88];

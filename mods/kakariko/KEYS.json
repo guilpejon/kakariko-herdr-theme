@@ -1,12 +1,12 @@
 {
-  "layout:Larkwater": {
-    "ctrl-shift-j": "larkwater.focus",
+  "layout:Kakariko": {
+    "ctrl-shift-j": "kakariko.focus",
     "ctrl-shift-b": {
       "command": "layout.toggle",
       "args": {
         "id": "gauche"
       }
     },
-    "ctrl-shift-i": "larkwater.mode"
+    "ctrl-shift-i": "kakariko.mode"
   }
 }

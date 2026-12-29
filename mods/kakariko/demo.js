@@ -9,7 +9,7 @@ export const DEMO_SPACES = [
     tabs: [tab("demo-t1", 1, "Mend the bridge", "blocked"), tab("demo-t2", 2, "Survey the mines", "working")] },
   { id: "demo-elderwood", index: 2, name: "Elderwood", named: true, machine: null, active: false,
     tabs: [tab("demo-t3", 1, "Chart the realm", "done"), tab("demo-t4", 2, "Tame the archives", "idle")] },
-  { id: "demo-larkwater", index: 3, name: "Larkwater", named: true, machine: null, active: true,
+  { id: "demo-kakariko", index: 3, name: "Kakariko", named: true, machine: null, active: true,
     tabs: [tab("demo-t5", 1, "Forge the realm", "working", 2, true), tab("demo-t6", 2, "Guard the gates", null)] },
 ];
 
@@ -20,12 +20,12 @@ export const DEMO_AGENTS = [
   agent("demo-a2", "demo-ironhold", "demo-t2", "working", "codex", "Codex"),
   agent("demo-a3", "demo-elderwood", "demo-t3", "done", "opencode", "OpenCode"),
   agent("demo-a4", "demo-elderwood", "demo-t4", "idle", "gemini", "Gemini"),
-  agent("demo-a5", "demo-larkwater", "demo-t5", "working", "claude", "Claude Code"),
-  agent("demo-a6", "demo-larkwater", "demo-t5", "working", "codex", "Codex"),
+  agent("demo-a5", "demo-kakariko", "demo-t5", "working", "claude", "Claude Code"),
+  agent("demo-a6", "demo-kakariko", "demo-t5", "working", "codex", "Codex"),
 ];
 
 /** The unit the command panel shows in a demo. */
-export const DEMO_SELECTED = { ...DEMO_AGENTS[4], tab_name: "Forge the realm", space_name: "Larkwater" };
+export const DEMO_SELECTED = { ...DEMO_AGENTS[4], tab_name: "Forge the realm", space_name: "Kakariko" };
 
 /** The chronicle shown in a demo (English; a demo is for screenshots). */
 const m = (min) => Date.now() - min * 60_000;

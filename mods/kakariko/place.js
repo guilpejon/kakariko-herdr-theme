@@ -1,4 +1,4 @@
-// La place (bottom strip): Larkwater seen from above.
+// La place (bottom strip): Kakariko seen from above.
 // Left, the RTS-style command panel: minimap (click to move the camera) and the selected unit.
 // Right, the village: the static world (ground, buildings, props, shadows, night lights) is baked
 // by tools/bake_world.py into a few big images, day and night, exactly as the approved mocks;
@@ -38,11 +38,11 @@ import { DOORS, HOP } from "./portes.js";
 import { cutout } from "./batiments-data.js";
 import { image as rawImage } from "gpui-kit";
 
-const ART = "mods/larkwater/art";
+const ART = "mods/kakariko/art";
 const MONDE = `${ART}/monde`;
 const PANEL = 262; // command panel width (lines up with the quest board)
 const RANK = { blocked: 0, done: 1, working: 2, idle: 3, garde: 4 };
-const LOG_KEY = "larkwater.chronicle";
+const LOG_KEY = "kakariko.chronicle";
 const TICK = 100; // ms: the shared frame timer (10 fps)
 const ONLY_SELECTED = false; // if CPU is too high: frame-animate only the selected unit
 
@@ -65,7 +65,7 @@ export default class Place {
   init(_p, cx) {
     detectLang(cx);
     this.born = Date.now();
-    this.gotoAt = shared("larkwater.goto")?.at; // ignore a minimap click left over from an earlier session
+    this.gotoAt = shared("kakariko.goto")?.at; // ignore a minimap click left over from an earlier session
     this.w = 1400;
     this.camX = null;
     this.lastFocus = null;
@@ -80,7 +80,7 @@ export default class Place {
     this.busy = false; // true during a zoom or a slide: the view follows the hand, without gliding
     this.shift = null; // the camera in screen px: `now` moves at once, `glide` moves smoothly
     this.amb = new Ambiance(); // village life: walkers, animals, treasury, fair (only when animated)
-    this.live = true; // the « Animations » toggle (shared larkwater.anim): off = still images, no walk, no scenes
+    this.live = true; // the « Animations » toggle (shared kakariko.anim): off = still images, no walk, no scenes
     try { this.log = JSON.parse(localStorage.getItem(LOG_KEY) ?? "[]"); } catch { this.log = []; }
     cx.timer.every(60_000, (cx) => { this.now = new Date(); cx.notify(); });
   }
@@ -319,7 +319,7 @@ export default class Place {
   open(k, cx) {
     const d = DOORS[k];
     if (d?.sky) this.nextSky(cx);
-    else if (d) cx.spawn(async () => { try { await d.go(); } catch (e) { console.log(`larkwater: ${k}: ${e?.message ?? e}`); } });
+    else if (d) cx.spawn(async () => { try { await d.go(); } catch (e) { console.log(`kakariko: ${k}: ${e?.message ?? e}`); } });
   }
 
   bounce(k, cx, i = 0) {
@@ -378,10 +378,10 @@ export default class Place {
   // ---------------------------------------------------------------- the panel
 
   /** Immersive layout: the command panel is another block (commande.js, role "commande"). Tell it where the
-   *  camera and the units are (store key larkwater.view, only when it changes, at most every 300 ms) and obey its
-   *  minimap clicks (larkwater.goto). */
+   *  camera and the units are (store key kakariko.view, only when it changes, at most every 300 ms) and obey its
+   *  minimap clicks (kakariko.goto). */
   bridge(units, vw) {
-    const g = shared("larkwater.goto");
+    const g = shared("kakariko.goto");
     if (g && g.at !== this.gotoAt) {
       this.gotoAt = g.at;
       this.camX = g.x - vw / 2;
@@ -391,7 +391,7 @@ export default class Place {
     const view = { cam: Math.round(this.cam(vw)), vw: Math.round(vw), top: Math.round(this.camV()), vh: Math.round((this.h ?? 400) / this.z), dots: units.map((u) => [Math.round(u.x / 8) * 8, Math.round(u.y / 8) * 8, u.a.status]) };
     const key = JSON.stringify(view);
     const now = Date.now();
-    if (key !== this.viewKey && now - (this.viewAt ?? 0) > 300) { this.viewKey = key; this.viewAt = now; setShared("larkwater.view", view); }
+    if (key !== this.viewKey && now - (this.viewAt ?? 0) > 300) { this.viewKey = key; this.viewAt = now; setShared("kakariko.view", view); }
   }
 
   minimap(units, vw) {
@@ -481,14 +481,14 @@ export default class Place {
     const nightK = look.glow, nightHeroes = Boolean(look.night), geo = look.geo === "nuit";
     tellSky(land);
 
-    this.live = shared("larkwater.anim") !== false;
+    this.live = shared("kakariko.anim") !== false;
     if (!this.live) for (const m of this.mob.values()) m.legs = [];
     let list = agents().map((a) => ({ ...a }));
     if (props()?.demo) list = this.demo(); // screenshots: only the demo heroes, none of the person's agents
     else if (this.hidden()) { // the other village keeps the chronicle; start afresh when shown again
       this.prev = null;
       try { this.log = JSON.parse(localStorage.getItem(LOG_KEY) ?? "[]"); } catch {}
-    } else if (shared("larkwater.lang") || Date.now() - this.born > 4000) this.watch(list); // chronicle once the language is known
+    } else if (shared("kakariko.lang") || Date.now() - this.born > 4000) this.watch(list); // chronicle once the language is known
     const order = [...list].sort((a, b) => RANK[a.status] - RANK[b.status] || b.seq - a.seq);
     if (!props()?.demo) setAgentOrder(order.map((a) => a.address));
     const gs = guards().slice(0, 4).map((p) => ({ address: p.terminal, pane: p.pane, guard: true, status: "garde", program: p.program, tab_name: p.title, focused: p.focused }));
@@ -576,7 +576,7 @@ export default class Place {
 
     setZoom(1);
 
-    const panel = imm ? null : commandPanel(PANEL, this.minimap(units, vw), sel, { on: this.live, toggle: () => setShared("larkwater.anim", !this.live) });
+    const panel = imm ? null : commandPanel(PANEL, this.minimap(units, vw), sel, { on: this.live, toggle: () => setShared("kakariko.anim", !this.live) });
 
     return h_flex().id("place").size_full().bg(C.slate)
       .on_size_change((s, cx) => {

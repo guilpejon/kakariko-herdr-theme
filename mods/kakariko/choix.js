@@ -12,7 +12,7 @@ const ROWS = Math.ceil(Object.keys(PEOPLE).length / COLS);
 const W = COLS * CELL.w + (COLS - 1) * GAP + 2 * (PAD + T), H = 30 + ROWS * CELL.h + (ROWS - 1) * GAP + 2 * (PAD + T);
 
 /** Opens the picker at the pointer for this session (its terminal's address). */
-export const pickCharacter = (address) => openOverlay({ mod: "larkwater", props: { role: "choix", address }, kind: "popup", frame: "none", width: W, height: H });
+export const pickCharacter = (address) => openOverlay({ mod: "kakariko", props: { role: "choix", address }, kind: "popup", frame: "none", width: W, height: H });
 
 export class Choix {
   render() {

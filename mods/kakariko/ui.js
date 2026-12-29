@@ -1,4 +1,4 @@
-// Larkwater: the interface kit. Pixel-art pieces drawn by tools/ui.py (art/ui/),
+// Kakariko: the interface kit. Pixel-art pieces drawn by tools/ui.py (art/ui/),
 // composed here. Herdr has no 9-slice and no image tiling, so a frame is four corners plus
 // four long edge strips, each strip cropped (never stretched) by an overflow-hidden box: the
 // strips are uniform along their length, so they fit any size, crisp, with no seam.
@@ -6,7 +6,7 @@
 import { div, image } from "gpui-kit";
 import { h_flex } from "gpui-base";
 
-export const UIA = "mods/larkwater/art/ui";
+export const UIA = "mods/kakariko/art/ui";
 
 // fonts (OFL, in fonts/): Cinzel for titles, Alegreya Sans for everything you read
 export const DECO = "Cinzel Decorative";

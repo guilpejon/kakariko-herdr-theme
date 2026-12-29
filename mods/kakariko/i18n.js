@@ -1,13 +1,13 @@
-// Larkwater: French and English, picked automatically.
-// The language is detected once per start from the system (LARKWATER_LANG if set, else macOS
+// Kakariko: French and English, picked automatically.
+// The language is detected once per start from the system (KAKARIKO_LANG if set, else macOS
 // AppleLanguages, else LC_ALL / LC_MESSAGES / LANG): French when it starts with "fr", English
-// otherwise. It is shared with every copy of the mod (shared "larkwater.lang"), so the header, the board,
-// the pane headers and the village all speak the same language. Force it with LARKWATER_LANG=fr|en in the
+// otherwise. It is shared with every copy of the mod (shared "kakariko.lang"), so the header, the board,
+// the pane headers and the village all speak the same language. Force it with KAKARIKO_LANG=fr|en in the
 // environment Herdr starts from, or with "lang": "fr" | "en" in a block's props.
 
 import { exec, shared, setShared, props } from "herdr";
 
-const KEY = "larkwater.lang";
+const KEY = "kakariko.lang";
 let asked = false;
 
 /** "fr" or "en". */
@@ -24,7 +24,7 @@ export function detectLang(cx) {
   cx.spawn(async () => {
     try {
       const r = await exec("sh", ["-c",
-        'if [ -n "$LARKWATER_LANG" ]; then echo "$LARKWATER_LANG"; exit; fi; ' +
+        'if [ -n "$KAKARIKO_LANG" ]; then echo "$KAKARIKO_LANG"; exit; fi; ' +
         '(defaults read -g AppleLanguages 2>/dev/null | sed -n 2p | tr -d " \\"(),"); ' +
         'echo "${LC_ALL:-${LC_MESSAGES:-$LANG}}"']);
       const first = (r.stdout ?? "").split("\n").map((s) => s.trim()).find(Boolean) ?? "";
@@ -37,7 +37,7 @@ export function detectLang(cx) {
 /** Every visible string, by key. A function takes the values it needs. */
 const S = {
   en: {
-    village: "Larkwater",
+    village: "Kakariko",
     villageOf: (v) => `village of ${v}`,
     pct: (n) => `${n}%`,
     // races and classes
@@ -111,7 +111,7 @@ const S = {
     mapTip: "Village map (click: move the view there)",
     // chronicle
     arrives: (title, prog) => `${title} (${prog}) arrives in the village`,
-    leaves: (title) => `${title} leaves Larkwater`,
+    leaves: (title) => `${title} leaves Kakariko`,
     hearYe: (n, b) => `${n} ${n === 1 ? "session" : "sessions"} open${b ? `, ${b} awaiting your orders` : ""}`,
     quoted: (s) => ` "${s}"`,
     unitTip: (title, prog, where, word) => `${title} · ${prog}\n${where}\n${word} (click: go there, right-click: change character)`,
@@ -121,11 +121,11 @@ const S = {
     // scenes
     ouch: "Ouch!", sealed: "Sealed!", sent: "Message sent!", testsOk: "Tests passed!", testsKo: "Tests failing",
     // village life
-    treasury: (p) => `Larkwater treasury: ${p}% of account A left this week`,
+    treasury: (p) => `Kakariko treasury: ${p}% of account A left this week`,
     fair: (t) => `The fair: reset in ${t}`,
   },
   fr: {
-    village: "Larkwater",
+    village: "Kakariko",
     villageOf: (v) => `village de ${v}`,
     pct: (n) => `${n} %`,
     race: { elfe: "elfe", orque: "orque", humain: "humain", "mort-vivant": "mort-vivant", nain: "nain" },
@@ -170,7 +170,7 @@ const S = {
     districts: "Quartiers",
     newQuest: "Quête", newQuestTip: "Afficher une nouvelle quête (nouvel onglet dans ce quartier)",
     newDistrict: "Quartier", newDistrictTip: "Fonder un nouveau quartier (nouvel espace)",
-    map: "Carte de Larkwater",
+    map: "Carte de Kakariko",
     selected: "Unité choisie",
     noUnit: "Aucune unité choisie",
     castTitle: "Qui travaille ici ?", castTip: "Changer de personnage", castHere: "ici",
@@ -191,7 +191,7 @@ const S = {
     crier: "Crieur",
     mapTip: "Carte du village — clic : y déplacer la vue",
     arrives: (title, prog) => `${title} (${prog}) arrive au village`,
-    leaves: (title) => `${title} quitte Larkwater`,
+    leaves: (title) => `${title} quitte Kakariko`,
     hearYe: (n, b) => `Oyez ! ${n} héros au village${b ? `, ${b} attendent tes ordres` : ""}`,
     quoted: (s) => ` « ${s} »`,
     unitTip: (title, prog, where, word) => `${title} · ${prog}\n${where}\n${word} — clic : y aller, clic droit : changer de personnage`,
@@ -199,7 +199,7 @@ const S = {
     help: ["À l'aide !", "À l'aide !", "Tes ordres ?", "Par ici !"],
     demoTabs: ["revue PR", "tests", "migration", "doc", "repos", "carte", "tri", "build", "refonte", "correctif"],
     ouch: "Aïe !", sealed: "Scellé !", sent: "Message envoyé !", testsOk: "Tests réussis !", testsKo: "Tests en échec",
-    treasury: (p) => `Trésor de Larkwater : ${p} % du compte A cette semaine`,
+    treasury: (p) => `Trésor de Kakariko : ${p} % du compte A cette semaine`,
     fair: (t) => `La foire : réinitialisation dans ${t}`,
   },
 };

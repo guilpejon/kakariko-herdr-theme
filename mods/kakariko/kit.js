@@ -1,4 +1,4 @@
-// Larkwater: shared bits of the mod. Palette, fonts, the hero
+// Kakariko: shared bits of the mod. Palette, fonts, the hero
 // every agent becomes (race from its address, class from its program), the
 // hour of the day, the Claude quota fountains, and small wood/iron/parchment parts.
 
@@ -8,10 +8,10 @@ import { h_flex } from "gpui-base";
 import { home, readTextFile, panes, shared, setShared } from "herdr";
 import { t, tbl } from "./i18n.js";
 
-export const ART = "mods/larkwater/art";
+export const ART = "mods/kakariko/art";
 export const TITLE = "Cinzel"; // Roman capitals, headings only (fonts/, OFL)
 export const UI = "Alegreya Sans"; // sturdy humanist text, everything else (fonts/, OFL)
-export const VILLAGE = "Larkwater";
+export const VILLAGE = "Kakariko";
 
 export const C = {
   wood: "#4d6147", woodLight: "#6f8a60", woodPale: "#9db07c", woodDark: "#2c3b2b", woodInk: "#162018",
@@ -63,7 +63,7 @@ export const PEOPLE = {
   impa: ["Impa", "Sheikah guardian", "garde"], // keeps watch over the plain terminals first
 };
 export const RACE_FR = tbl("race");
-const RACES = Object.keys(PEOPLE), CAST = "larkwater.cast";
+const RACES = Object.keys(PEOPLE), CAST = "kakariko.cast";
 const BEFORE = { c3: "saria", c5: "malon", c6: "darunia", c7: "ruto" }; // sessions dealt an earlier villager keep their place
 const renamed = (m) => Object.fromEntries(Object.entries(m ?? {}).map(([a, r]) => [a, BEFORE[r] ?? r]));
 let cast = null; // address -> key, as last dealt here; the shared copy wins, since the picker changes it from another block

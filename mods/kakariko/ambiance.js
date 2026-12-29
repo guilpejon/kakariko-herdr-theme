@@ -15,8 +15,8 @@ import { CREATURES } from "./creatures-data.js";
 import { FRONTS } from "./monde-data.js";
 import { t as tr } from "./i18n.js";
 
-const CRE = "mods/larkwater/art/creatures";
-const ART = "mods/larkwater/art";
+const CRE = "mods/kakariko/art/creatures";
+const ART = "mods/kakariko/art";
 const TICK = 1000;
 
 const day = (ph) => ph === "jour" || ph === "aube" || ph === "crepuscule";

@@ -1,12 +1,12 @@
-# Larkwater
+# Kakariko
 
-A lakeside village for [Herdr](https://herdr.dev). Your Claude Code sessions and terminals are its villagers: they fish, write, water the garden and practise with the sword while a session works, and find somewhere to rest when it is idle.
+A lakeside take on Kakariko Village for [Herdr](https://herdr.dev). Your Claude Code sessions and terminals are its villagers: they fish, write, water the garden and practise with the sword while a session works, and find somewhere to rest when it is idle.
 
 ![Zelda leaves the notice board and Guru-Guru settles down by the fountain as their sessions go idle](docs/village.webp)
 
 ## The world
 
-[![The whole map of Larkwater, with everyone at work](docs/world-map.webp)](docs/world-map.webp)
+[![The whole map of Kakariko, with everyone at work](docs/world-map.webp)](docs/world-map.webp)
 
 Click the map to see it larger. In Herdr, drag to look around and use the mouse wheel to zoom.
 
@@ -18,10 +18,10 @@ You need Herdr (opened at least once), Python 3 and access to this private repos
 gh repo clone guilpejon/zelda-herdr-theme
 cd zelda-herdr-theme
 ./install.sh
-herdr-app do layout.switch '{"name":"Larkwater"}'
+herdr-app do layout.switch '{"name":"Kakariko"}'
 ```
 
-To update, run `git pull && ./install.sh`. The version it replaces is kept in `backup-larkwater` inside Herdr's folder.
+To update, run `git pull && ./install.sh`. The version it replaces is kept in `backup-kakariko` inside Herdr's folder.
 
 `./install.sh --with-activity` also shows what each Claude Code session is doing (reading, editing, testing). It adds hooks to `~/.claude/settings.json` and keeps a copy of the old file next to it.
 
@@ -52,7 +52,7 @@ To give a session someone else, click the name at the top of its terminal or the
 | Guru-Guru | plays his music box in front of the market | sits on the plaza |
 | Impa | sword drill at the Watchtower (plain terminals get her first) | meditates at its door |
 
-They wave when a session needs you and cheer when it is done. Epona lives in the meadow just south of the fountain. To change names or places, edit `PEOPLE` in `mods/larkwater/kit.js` and `HOMES` in `mods/larkwater/lieux.js`.
+They wave when a session needs you and cheer when it is done. Epona lives in the meadow just south of the fountain. To change names or places, edit `PEOPLE` in `mods/kakariko/kit.js` and `HOMES` in `mods/kakariko/lieux.js`.
 
 ## The small life
 
@@ -61,7 +61,7 @@ They wave when a session needs you and cheer when it is done. Epona lives in the
 - **Beetles** in four colours wander the grass. They are gone when it snows.
 - **Three rupees** turn in the grass, and a few things lie about: bottled bugs, a cairn, gold ore, a broken pot, acorns and seeds.
 
-To move or remove any of them, edit the lists at the top of `mods/larkwater/bestioles.js` (the beetles are in `betes.js`).
+To move or remove any of them, edit the lists at the top of `mods/kakariko/bestioles.js` (the beetles are in `betes.js`).
 
 ## The buildings
 
@@ -82,7 +82,7 @@ Click a building and it bounces. Double-click it and it opens:
 | Old Windmill | Preview the next sky |
 | Cottages | Just bounce |
 
-If an agent isn't installed, a note says how to get it. On a Mac, the forge can also use the Codex that comes with the ChatGPT app. To change what a building does, edit `DOORS` in `mods/larkwater/portes.js`.
+If an agent isn't installed, a note says how to get it. On a Mac, the forge can also use the Codex that comes with the ChatGPT app. To change what a building does, edit `DOORS` in `mods/kakariko/portes.js`.
 
 ## The sky
 
@@ -111,6 +111,6 @@ The river and the lake move too. "Animations" under the map turns all movement o
 
 ## Remove
 
-Switch to another layout, then delete `mods/larkwater`, `layouts/Larkwater.*` and `themes/Larkwater.json` from Herdr's folder.
+Switch to another layout, then delete `mods/kakariko`, `layouts/Kakariko.*` and `themes/Kakariko.json` from Herdr's folder.
 
-Personal use only. See [CREDITS](mods/larkwater/CREDITS.txt).
+Personal use only. See [CREDITS](mods/kakariko/CREDITS.txt).

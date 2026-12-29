@@ -2,7 +2,7 @@
 // Walks are native transitions; walk cycles are native opacity loops, so nothing redraws while they play.
 import { div, image, walk } from "./zoom.js";
 import { BETES } from "./betes-data.js";
-const DIR = "mods/larkwater/art/betes";
+const DIR = "mods/kakariko/art/betes";
 const HERD = [
   { id: "epona", sp: "epona", nom: "Epona", area: [1894, 1112, 1966, 1146], speed: 22, run: 78, rest: [5, 14], alt: ["broute"], night: "dort" },
   { id: "cheval2", sp: "cheval", area: [1980, 1252, 2120, 1304], speed: 22, run: 78, rest: [5, 14] },

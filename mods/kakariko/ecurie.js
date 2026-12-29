@@ -1,7 +1,7 @@
 // The horse in the stable: five poses already cut to fit behind the fence (tools: ecurie.py).
 // One slow back-and-forth: head up, a dip to the hay, head up again. Native loops only, so nothing redraws.
 import { div, image } from "./zoom.js";
-const DIR = "mods/larkwater/art/monde", AT = { x: 270, y: 690, w: 134, h: 68, z: 700 };
+const DIR = "mods/kakariko/art/monde", AT = { x: 270, y: 690, w: 134, h: 68, z: 700 };
 const CUTS = [0, 0.32, 0.36, 0.6, 0.64, 1]; // when each pose starts, as a share of one pass
 const PERIOD = 15000, S = 400;
 function pose(k, land) {

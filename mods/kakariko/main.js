@@ -1,4 +1,4 @@
-// Larkwater: a pixel-art fantasy village square for Herdr. One mod, several roles (props.role):
+// Kakariko: a pixel-art fantasy village square for Herdr. One mod, several roles (props.role):
 //   fronton  the top beam: crest, district and quest, alerts, canonical hour, clock
 //   tableau  the left column: districts (spaces) as pennants, the quest board (tabs)
 //   place    the bottom strip: the village square, heroes, fountains, chronicle
@@ -24,7 +24,7 @@ class Rail {
 
 const ROLES = { fronton: Fronton, tableau: Tableau, place: Place, pane: PaneHead, rail: Rail, commande: Commande, choix: Choix };
 
-export default class Larkwater extends View {
+export default class Kakariko extends View {
   init(p, cx) {
     const pr = props() ?? p ?? {};
     const R = ROLES[pr.role] ?? (pr.pane ? PaneHead : null);

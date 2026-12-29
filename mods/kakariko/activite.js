@@ -1,6 +1,6 @@
 // What each hero is doing while Herdr says "working", from the Claude Code hook
-// (hooks/larkwater-activity.py in the repo
-// → ~/.local/state/larkwater/<terminal>.json), and the scenes it plays:
+// (hooks/kakariko-activity.py in the repo
+// → ~/.local/state/kakariko/<terminal>.json), and the scenes it plays:
 //   pense    thinking            idle pose + "…" bubble
 //   eclaire  reading, searching  walks to the forest edge near its building, ravens circling
 //   combat   editing code        fights a creature drawn for the task (imp, wolf, goblin); every successful
@@ -25,7 +25,7 @@ import { frame } from "./betes.js";
 import { CREATURES } from "./creatures-data.js";
 import { t as tr } from "./i18n.js";
 
-const ART = "mods/larkwater/art";
+const ART = "mods/kakariko/art";
 const CRE = `${ART}/creatures`;
 const POLL = 1000;
 const STABLE = 8000; // the new scene must be asked for this long
@@ -88,7 +88,7 @@ export class Activites {
     let changed = false;
     try {
       const now = Date.now();
-      const dir = `${home()}/.local/state/larkwater`, old = `${home()}/.local/state/world-of-codecraft`; // the older hook, if that is the one installed
+      const dir = `${home()}/.local/state/kakariko`, old = `${home()}/.local/state/world-of-codecraft`; // the older hook, if that is the one installed
       for (const a of this.list ?? []) {
         if (a.demoAct) { changed = this.apply(a, a.demoAct, now) || changed; continue; }
         if (a.guard || a.status !== "working") { changed = this.apply(a, null, now) || changed; continue; }

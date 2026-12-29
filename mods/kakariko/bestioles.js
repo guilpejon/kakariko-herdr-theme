@@ -4,7 +4,7 @@ import { div, image } from "./zoom.js";
 import { frame } from "./betes.js";
 import { frozen } from "./eau.js";
 import { FEES, LUCIOLES, RUBIS, ECLAT, DECOR } from "./bestioles-data.js";
-const DIR = "mods/larkwater/art/bestioles";
+const DIR = "mods/kakariko/art/bestioles";
 
 // [colour, x, y, how far it drifts, period, out by day too]
 const FAIRIES = [["rose", 900, 236, 34, 6100, true], ["verte", 3500, 640, 38, 5700, true], ["or", 1700, 344, 32, 6400], ["bleue", 3990, 950, 44, 5900], ["rose", 3290, 436, 26, 5200], ["or", 3412, 446, 22, 6700]];

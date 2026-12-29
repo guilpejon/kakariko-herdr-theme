@@ -51,7 +51,7 @@ export default class Fronton {
     };
     tick(cx);
     cx.timer.every(60_000, tick);
-    // KEYS.json: ctrl-shift-i "larkwater.mode", ctrl-shift-j "larkwater.focus"
+    // KEYS.json: ctrl-shift-i "kakariko.mode", ctrl-shift-j "kakariko.focus"
     cx.spawn(async (cx) => {
       for (;;) {
         const c = await nextCommand();
@@ -132,7 +132,7 @@ export default class Fronton {
       .children(bar("poutre"))
       .child(h_flex().absolute().left(mac ? 84 : 10).right(10).top(0).h(44).gap(8).items_center()
         .child(h_flex().flex_none().gap(8).items_center().child(pic("blason", 42, 42))
-          .child(div().font_family("Cinzel").font_weight(700).text_size(20).text_color(P.goldHi).child("Larkwater")))
+          .child(div().font_family("Cinzel").font_weight(700).text_size(20).text_color(P.goldHi).child("Kakariko")))
         .when(Boolean(gold), (el) => el.child(gold))
         .when(Boolean(wood), (el) => el.child(wood))
         .child(this.plaque("res-heros", gem(busy ? "working" : "idle"), `${busy} / ${all.length}`, t("heroesAtWork"), t("heroesTip", busy, all.length)))

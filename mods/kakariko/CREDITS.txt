@@ -1,4 +1,4 @@
-Larkwater, a village theme for Herdr. Personal use only: do not publish.
+Kakariko, a village theme for Herdr. Personal use only: do not publish.
 
 Land, buildings, characters, animals, skies, fire, smoke, water, rain and snow: from image sheets supplied by the owner.
 The code began as a copy of the World of Codecraft theme for Herdr; a few small icons and status gems still come from it.

@@ -4,7 +4,7 @@
 // Only a position rounded to 0.1 degree (about 10 km) is sent. Nothing is fetched while the village is hidden.
 import { shared, setShared, window as win } from "herdr";
 
-const KEY = "larkwater.meteo", STORE = "larkwater.sky";
+const KEY = "kakariko.meteo", STORE = "kakariko.sky";
 const MIN = 60e3, HOUR = 60 * MIN, DAY = 24 * HOUR;
 const COLD_SHARE = 0.05; // "cold enough for snow" = the coldest 5 % of the last year's hours…
 const COLD_MAX = 18; // …but never above this, however warm the place
@@ -54,7 +54,7 @@ export function watchSky(cx) {
         const t = y.hourly.temperature_2m.filter((v) => typeof v === "number").sort((a, b) => a - b);
         if (t.length > 4000) Object.assign(M, { cold: Math.min(COLD_MAX, t[Math.floor(t.length * COLD_SHARE)]), coldAt: now });
       }
-    } catch (e) { tryAt = now + 3 * MIN; console.log(`larkwater: no weather for now (${e?.message ?? e})`); } finally {
+    } catch (e) { tryAt = now + 3 * MIN; console.log(`kakariko: no weather for now (${e?.message ?? e})`); } finally {
       try { localStorage.setItem(KEY, JSON.stringify(M)); } catch {}
       cx.notify();
     }

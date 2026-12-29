@@ -3,7 +3,7 @@
 import { image } from "gpui-kit";
 import { div } from "./zoom.js";
 import { frozen } from "./eau.js";
-const DIR = "mods/larkwater/art/monde";
+const DIR = "mods/kakariko/art/monde";
 const pic = (name, land, live) => `${DIR}/${name}-${land}.${live ? "webp" : "png"}`;
 // chimney mouths, day and night, and the height of the smoke
 const CHIMNEYS = [{ day: [2606, 576], night: [2590, 552], h: 80 }, { day: [2124, 438], night: [2122, 438], h: 52 }, { day: [872, 549], night: [872, 549], h: 48 }];
