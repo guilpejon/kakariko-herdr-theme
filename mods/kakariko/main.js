@@ -1,7 +1,7 @@
 // Kakariko: a pixel-art fantasy village square for Herdr. One mod, several roles (props.role):
 //   fronton  the top beam: crest, district and quest, alerts, canonical hour, clock
 //   tableau  the left column: districts (spaces) as pennants, the quest board (tabs)
-//   place    the bottom strip: the village square, heroes, fountains, chronicle
+//   place    the bottom strip: the village square, heroes, fountains, notices
 //   pane     a pane's header: a stitched leather band with the hero working in it
 //   commande the command panel as its own block (immersive layout: under the board, beside the terminal)
 //   choix    the character picker, a popup (choix.js)

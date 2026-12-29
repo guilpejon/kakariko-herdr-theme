@@ -17,17 +17,16 @@ import { stableHorse } from "./ecurie.js";
 import { fires } from "./feux.js";
 import { fountain, smokes, waterfall } from "./vivant.js";
 import { PALES } from "./pales-data.js";
-import { button, txt, P } from "./ui.js";
+import { button, pic, txt, P } from "./ui.js";
 import { h_flex, v_flex } from "gpui-base";
 import { agents, spaces, run, setAgentOrder, props, focused, layout, shared, setShared } from "herdr";
-import { UI, C, hash, clip, PEOPLE, castAll, heroOf, heroTitle, guards, QUEST, stop } from "./kit.js";
+import { UI, C, hash, PEOPLE, castAll, district, heroOf, heroTitle, hhmm, guards, QUEST, stop } from "./kit.js";
 import { WORLD, TILES, FRONTS } from "./monde-data.js";
 import { HEROES } from "./heros-data.js";
 import { SPOTS, REST, HOMES, BUILDINGS, PLACES, market, HUB, MILL, GLOWS, route, onPath } from "./lieux.js";
 import { t as tr, detectLang } from "./i18n.js";
 import { Activites } from "./activite.js";
 import { Ambiance, behind } from "./ambiance.js";
-import { DEMO_LOG } from "./demo.js";
 import { commandPanel, MINI_INSET, MINI_H } from "./commande.js";
 import { LANDS, landShown, skyNow, tellSky, watchSky, weather } from "./ciel.js";
 import { falling } from "./temps.js";
@@ -42,7 +41,8 @@ const ART = "mods/kakariko/art";
 const MONDE = `${ART}/monde`;
 const PANEL = 262; // command panel width (lines up with the quest board)
 const RANK = { blocked: 0, done: 1, working: 2, idle: 3, garde: 4 };
-const LOG_KEY = "kakariko.chronicle";
+const NOTICE_MS = 8000; // how long "has finished" stays
+const FADE_MS = 600;
 const TICK = 100; // ms: the shared frame timer (10 fps)
 const ONLY_SELECTED = false; // if CPU is too high: frame-animate only the selected unit
 
@@ -70,7 +70,8 @@ export default class Place {
     this.camX = null;
     this.lastFocus = null;
     this.now = new Date();
-    this.prev = null;
+    this.seen = new Map(); // address -> { status, at, gone }: the notices
+    this.watching = false;
     this.mob = new Map(); // address -> { x, y, goal, legs: [{ a, b, t0, t1 }] }
     this.timer = null;
     this.sig = "";
@@ -81,40 +82,50 @@ export default class Place {
     this.shift = null; // the camera in screen px: `now` moves at once, `glide` moves smoothly
     this.amb = new Ambiance(); // village life: walkers, animals, treasury, fair (only when animated)
     this.live = true; // the « Animations » toggle (shared kakariko.anim): off = still images, no walk, no scenes
-    try { this.log = JSON.parse(localStorage.getItem(LOG_KEY) ?? "[]"); } catch { this.log = []; }
     cx.timer.every(60_000, (cx) => { this.now = new Date(); cx.notify(); });
   }
 
-  // ---------------------------------------------------------------- chronicle
+  // ---------------------------------------------------------------- notices
 
-  say(text, kind, address) {
-    try { this.log = JSON.parse(localStorage.getItem(LOG_KEY) ?? "[]"); } catch {} // the other village may have written
-    this.log.unshift({ at: Date.now(), text, kind, address });
-    this.log = this.log.slice(0, 40);
-    try { localStorage.setItem(LOG_KEY, JSON.stringify(this.log)); } catch {}
+  /** Keeps one notice per agent that needs you or has just finished. The first look only notes who is already done. */
+  watch(cx, list) {
+    const now = Date.now(), next = new Map();
+    for (const a of list) {
+      const was = this.seen.get(a.address), same = was?.status === a.status;
+      const n = same ? was : { status: a.status, at: a.status === "blocked" ? a.since ?? now : now, gone: a.status === "done" && !(was && this.watching) };
+      if (a.focused) n.gone = true; // you are there: nothing left to tell
+      if (!same && a.status === "done" && !n.gone) for (const ms of [NOTICE_MS, NOTICE_MS + FADE_MS]) cx.timer.after(ms, (cx) => cx.notify());
+      next.set(a.address, n);
+    }
+    this.seen = next;
+    this.watching = true;
   }
 
-  watch(list) {
-    const now = new Map(list.map((a) => [a.address, a]));
-    if (this.prev) {
-      for (const a of list) {
-        const was = this.prev.get(a.address);
-        const h = heroOf(a.address, a.program);
-        const own = h.cls === PEOPLE[h.race]?.[2] ? HOMES[h.race] : null, where = a.status === "idle" ? own?.by ?? tr("campfire") : own?.at ?? placeName(h.cls);
-        const quest = a.tab_name && !/^\d+$/.test(a.tab_name) ? tr("quoted", clip(a.tab_name, 34)) : "";
-        if (!was) this.say(`[${where}] ${tr("arrives", heroTitle(h), h.prog)}`, a.status, a.address);
-        else if (was.status !== a.status) {
-          if (a.status === "idle" && was.status === "done") continue;
-          const verb = QUEST[a.status].fr + (a.status === "working" || a.status === "done" ? quest : "");
-          this.say(`[${where}] ${heroTitle(h)} (${h.prog}) ${verb}`, a.status, a.address);
-        }
-      }
-      for (const [addr, a] of this.prev) if (!now.has(addr)) this.say(`[${tr("gate")}] ${tr("leaves", heroTitle(heroOf(addr, a.program)))}`, "idle", null);
-    } else if (!this.log.length) {
-      const b = list.filter((a) => a.status === "blocked").length;
-      this.say(`[${tr("crier")}] ${tr("hearYe", list.length, b)}`, "idle", null);
-    }
-    this.prev = new Map(list.map((a) => [a.address, { status: a.status, program: a.program }]));
+  /** Top left of the village: who needs you (until you answer), then who has just finished (a few seconds). */
+  notices(list) {
+    const demo = Boolean(props()?.demo), now = Date.now();
+    const shown = demo ? ["blocked", "done"].map((st) => list.find((a) => a.status === st)).filter(Boolean).map((a) => ({ a, at: this.born }))
+      : list.map((a) => ({ a, ...this.seen.get(a.address) }))
+        .filter((n) => !n.gone && (n.status === "blocked" || (n.status === "done" && now - n.at < NOTICE_MS + FADE_MS)))
+        .sort((p, q) => RANK[p.status] - RANK[q.status] || q.at - p.at).slice(0, 2);
+    return v_flex().absolute().left(10).top(10).gap(6).children(shown.map(({ a, at }) => {
+      const h = heroOf(a.address, a.program), blocked = a.status === "blocked";
+      const own = h.cls === PEOPLE[h.race]?.[2] ? HOMES[h.race] : null;
+      const tab = a.tab_name && !/^\d+$/.test(a.tab_name) ? a.tab_name : a.title;
+      const where = [district({ id: a.space, name: a.space_name }).nom, tab].filter(Boolean).join(" · ");
+      const sign = pic(blocked ? "marque-quete" : "marque-rendu", blocked ? 9 : 11, 16);
+      return h_flex().id(`avis-${a.address}-${a.status}-${at}`).w(Math.min(320, this.w - (props()?.immersion ? 0 : PANEL) - 20)).gap(8).px(8).py(5).items_center()
+        .rounded(3).bg(C.parch).border_2().border_color(blocked ? C.wax : C.woodDark).cursor_pointer().hover((s) => s.bg(C.cream))
+        .opacity(!demo && !blocked && now - at >= NOTICE_MS ? 0 : 1).transition("opacity", { duration: FADE_MS, easing: "ease-in-out" })
+        .tooltip(`${heroTitle(h)} · ${h.prog}\n${own?.at ?? placeName(h.cls)} · ${hhmm(new Date(at))}\n${tr("goThere")}`)
+        .on_mouse_down("left", stop)
+        .on_click(() => { if (!demo) run("agent.focus", { terminal: a.address }); })
+        .child(div().flex_none().w(24).h(26).rounded(3).bg(C.woodDark).flex().items_center().justify_center()
+          .child(blocked && this.live ? sign.loop("opacity", { from: 0.3, to: 1, period: 520 }) : sign))
+        .child(v_flex().flex_1().min_w(0)
+          .child(txt(`${h.name} ${QUEST[a.status].fr}`, 16, blocked ? C.wax : C.ink, 800).line_height(1.15).truncate())
+          .child(txt(where, 14, C.inkSoft, 700).line_height(1.15).truncate()));
+    }));
   }
 
   // ---------------------------------------------------------------- units and movement
@@ -429,22 +440,6 @@ export default class Place {
     return Math.max(0, Math.min(max, c));
   }
 
-  chronicle() {
-    const tone = { blocked: C.quest, done: C.gold, working: "#8fd16a", idle: "#cfc8da" };
-    return v_flex().absolute().left(10).top(8).gap(2).children((props()?.demo ? DEMO_LOG : this.log).slice(0, this.w - PANEL < 900 ? 2 : 3).map((e, i) => {
-      const tag = e.text.match(/^\[[^\]]+\]/)?.[0] ?? "";
-      const d = new Date(e.at);
-      return h_flex().id(`ev-${i}-${e.at}`).gap(5).px(6).h(20).items_center().rounded(2).bg("#0b0810bb").whitespace_nowrap().cursor_pointer()
-        .opacity(i === 0 ? 1 : 0.9 - i * 0.15)
-        .on_mouse_down("left", stop)
-        .on_click(() => { if (e.address) run("agent.focus", { terminal: e.address }); })
-        .font_family(UI).text_size(16)
-        .child(div().text_color("#8a8296").child(`${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`))
-        .child(div().text_color(tone[e.kind] ?? C.gold).child(tag))
-        .child(div().text_color(C.cream).child(e.text.slice(tag.length).trim()));
-    }));
-  }
-
   // ---------------------------------------------------------------- demo (props.demo)
 
   demo() {
@@ -466,7 +461,7 @@ export default class Place {
     };
     const cyc = props()?.demo === "marche" ? Math.floor(Date.now() / 30000) % 2 : 0;
     return D.map(([status, key, hero], i) => ({
-      address: `demo-${i}-${key}`, space: sp?.id, space_name: sp?.name, tab_name: tr("demoTabs")[i],
+      address: `demo-${i}-${key}`, space: sp?.id, space_name: "Kakariko", tab_name: tr("demoTabs")[i],
       status: cyc && i < 4 ? (status === "idle" ? "working" : "idle") : status, seq: i, focused: false, demoHero: hero, demoAct: ACT[i],
       program: { key: key === "shell" ? "sh" : key, name: key, shell: false } }));
   }
@@ -485,10 +480,8 @@ export default class Place {
     if (!this.live) for (const m of this.mob.values()) m.legs = [];
     let list = agents().map((a) => ({ ...a }));
     if (props()?.demo) list = this.demo(); // screenshots: only the demo heroes, none of the person's agents
-    else if (this.hidden()) { // the other village keeps the chronicle; start afresh when shown again
-      this.prev = null;
-      try { this.log = JSON.parse(localStorage.getItem(LOG_KEY) ?? "[]"); } catch {}
-    } else if (shared("kakariko.lang") || Date.now() - this.born > 4000) this.watch(list); // chronicle once the language is known
+    else if (this.hidden()) this.watching = false; // no late news when shown again
+    else this.watch(cx, list);
     const order = [...list].sort((a, b) => RANK[a.status] - RANK[b.status] || b.seq - a.seq);
     if (!props()?.demo) setAgentOrder(order.map((a) => a.address));
     const gs = guards().slice(0, 4).map((p) => ({ address: p.terminal, pane: p.pane, guard: true, status: "garde", program: p.program, tab_name: p.title, focused: p.focused }));
@@ -611,7 +604,7 @@ export default class Place {
         .on_mouse_up("left", (_e, cx) => { if (this.drag) { this.drag = null; cx.notify(); } })
         .on_hover((over, cx) => { if (!over && this.drag) { this.drag = null; cx.notify(); } })
         .child(world)
-        .child(this.chronicle())
+        .child(this.notices(list))
         .child(this.zoomBar(vwPx, vh)));
   }
 

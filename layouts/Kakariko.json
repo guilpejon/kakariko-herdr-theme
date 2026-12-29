@@ -7,6 +7,7 @@
     23
   ],
   "theme": "Kakariko",
+  "toast": "kakariko-toast",
   "font": "JetBrains Mono",
   "ui_font": "Alegreya Sans",
   "terminal_padding": [

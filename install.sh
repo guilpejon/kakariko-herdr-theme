@@ -16,9 +16,12 @@ save() { # the version being replaced; only the latest one is kept
   mv "$home/$1" "$keep/$1"
 }
 mkdir -p "$home/mods" "$home/layouts" "$home/themes"
-cp -R "$here/mods/kakariko" "$home/mods/.kakariko-new"
-save mods/kakariko
-mv "$home/mods/.kakariko-new" "$home/mods/kakariko"
+for m in kakariko kakariko-toast; do
+  rm -rf "$home/mods/.$m-new"
+  cp -R "$here/mods/$m" "$home/mods/.$m-new"
+  save "mods/$m"
+  mv "$home/mods/.$m-new" "$home/mods/$m"
+done
 for f in layouts/Kakariko.json layouts/Kakariko.png themes/Kakariko.json; do save "$f"; cp "$here/$f" "$home/$f"; done
 
 python3 - "$here" "$home" "${1:-}" <<'PY'

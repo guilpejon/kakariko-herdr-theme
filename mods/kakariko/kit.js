@@ -120,7 +120,7 @@ export function heroOf(address, program) {
 export const heroDesc = (h) => PEOPLE[h.race]?.[1] ?? CLASSES[h.cls]?.nom ?? "";
 export const heroTitle = (h) => `${h.name}, ${heroDesc(h)}`;
 
-/** Per state: `mot` (the short word) and `fr` (the chronicle verb), in the current language. */
+/** Per state: `mot` (the short word) and, for the notices, `fr` (the verb), in the current language. */
 export const QUEST = tbl("quest");
 
 /** Shell terminals (not agents) of every tab: the warriors on guard at the forge. */
