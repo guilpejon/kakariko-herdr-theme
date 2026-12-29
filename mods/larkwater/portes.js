@@ -49,4 +49,4 @@ export const DOORS = {
 
 /** The bounce: the building grows a touch from the ground up, then settles more slowly. Never smaller than life, so the painted
  *  building stays covered. [size, ms to get there] */
-export const HOP = [[1.025, 240], [1, 460]];
+export const HOP = [[1.025, 160], [1, 300]];
