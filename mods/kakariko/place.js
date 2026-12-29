@@ -15,6 +15,7 @@ import { div, image, svg, setZoom, walk } from "./zoom.js";
 import { Camera } from "./camera.js";
 import { Betes, frame } from "./betes.js";
 import { Skulltula } from "./skulltula.js";
+import { Rubis } from "./rubis.js";
 import { stableHorse } from "./ecurie.js";
 import { fires } from "./feux.js";
 import { fountain, smokes, waterfall } from "./vivant.js";
@@ -81,6 +82,7 @@ export default class Place {
     this.sig = "";
     this.act = new Activites(); // what each hero does while working (Claude Code hook)
     this.betes = new Betes();
+    this.rubis = new Rubis(); // to pick up in the grass
     this.skulltula = new Skulltula(); // one a night, hidden behind something
     this.oiseaux = new Oiseaux(); // far birds in the clear skies
     this.z = 1; // the zoom: 1 = the usual size
@@ -539,7 +541,7 @@ export default class Place {
     life.push(...this.betes.things(nightHeroes, this.busy, frozen(land)));
     life.push(...this.skulltula.things(cx, nightHeroes && !this.fade ? land : null, this.live && !hidden));
     things.push(...life, { z: MILL.z, el: this.sails(look) }, stableHorse(land, this.live && !hidden), ...fires(geo, this.live && !hidden), waterfall(land, this.live && !hidden), fountain(land, this.live && !hidden),
-      ...decor(land, look, this.live && !hidden), ...(this.live && !hidden ? bestioles(land, look) : []));
+      ...decor(land, look, this.live && !hidden), ...this.rubis.things(land, look, this.live && !hidden), ...(this.live && !hidden ? bestioles(land, look) : []));
     const covered = new Set(life.flatMap((th) => (th.box ? behind(th.box) : [])));
     for (const fr of FRONTS) {
       const over = units.some((u) => {

@@ -6,7 +6,7 @@
 // files exist (see readQuotas in kit.js); without them the header shows Heroes only. In the middle,
 // the district's banner and a parchment scroll with the district and quest. On the right,
 // the waiting-heroes button (click: go to the next one), then the sky, the
-// temperature and the hour (click: the sky picker). Before the sky, the gold spider tokens, once there is one.
+// temperature and the hour (click: the sky picker). Before the sky, the rupees picked up and the gold spider tokens, once there are some.
 
 import { div, image } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
@@ -18,6 +18,7 @@ import { t, detectLang } from "./i18n.js";
 import { LANDS, chooseSky, iconOf, pickedSky, skyReport } from "./ciel.js";
 import { pickSky } from "./cieux.js";
 import { TOKEN, tokens } from "./skulltula.js";
+import { PURSE, purse } from "./rubis.js";
 
 // Immersive mode lives in the one layout: the big village (place-immersion) and the command panel
 // (commande) are shown, the bottom village (place) hidden, and the terminal (arene) shrinks to 400 px.
@@ -141,6 +142,10 @@ export default class Fronton {
     const spiders = gs.n > 0 && h_flex().id("jetons").flex_none().h(40).gap(5).px(6).items_center()
       .tooltip(`${gs.n} gold spider token${gs.n > 1 ? "s" : ""}\n${gs.tonight ? "You caught tonight's spider" : "One hides somewhere new every night"}`)
       .child(image(TOKEN).w(25).h(22).flex_none()).child(txt(gs.n, 20, P.goldHi, 800));
+    const rupees = purse();
+    const pouch = rupees > 0 && h_flex().id("bourse").flex_none().h(40).gap(5).px(6).items_center()
+      .tooltip(`${rupees} rupee${rupees > 1 ? "s" : ""} in your bag\nGreen is worth 1, blue 5, red 20. They grow back in the grass.`)
+      .child(image(PURSE).w(13).h(22).flex_none()).child(txt(rupees, 20, P.goldHi, 800));
     const back = picked && button("ciel-auto", [pic(`ic-${iconOf(picked)}`, 18, 18), txt(LANDS[picked].name, 16, P.muted, 700), pic("ic-close", 13, 11)],
       () => chooseSky(null), { h: 28, tip: `You picked this sky for the village.\nClick to go back to the real one: ${sky.text}` });
 
@@ -156,6 +161,7 @@ export default class Fronton {
         .child(div().flex_1().min_w(0).flex().justify_center().when(Boolean(scroll), (el) => el.child(scroll)))
         .when(Boolean(alert), (el) => el.child(alert))
         .child(this.mode())
+        .when(Boolean(pouch), (el) => el.child(pouch))
         .when(Boolean(spiders), (el) => el.child(spiders))
         .when(Boolean(back), (el) => el.child(back))
         .child(hour));

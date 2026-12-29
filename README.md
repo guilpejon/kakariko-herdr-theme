@@ -95,9 +95,10 @@ They graze, wander, peck and gallop on their own, and most of them sleep at nigh
 - **Birds** cross the sky over the mountains and pass behind the peaks, at dawn, by day and at sunset. At night, in the rain and in the snow there are none.
 - **Beetles** in four colours wander the grass. They are gone when it snows.
 - **Something golden** hides behind something new every night, with only its head out. Find it and click it: the header keeps count.
-- **Three rupees** turn in the grass, and a few things lie about: bottled bugs, a cairn, gold ore, a broken pot, acorns and seeds.
+- **Three rupees** turn in the grass. Click one to put it in your bag, counted in the header: green is worth 1, blue 5, red 20. Each grows back later in another patch, and red takes hours.
+- **A few things** lie about: bottled bugs, a cairn, gold ore, a broken pot, acorns and seeds.
 
-To move or remove any of them, edit the lists at the top of `mods/kakariko/bestioles.js` (the beetles are in `betes.js`, the birds in `oiseaux.js`, the golden thing in `skulltula.js`).
+To move or remove any of them, edit the lists at the top of `mods/kakariko/bestioles.js` (the beetles are in `betes.js`, the birds in `oiseaux.js`, the rupees in `rubis.js`, the golden thing in `skulltula.js`).
 
 Epona lives in the meadow just south of the fountain. "Animations" under the map turns all movement off.
 
