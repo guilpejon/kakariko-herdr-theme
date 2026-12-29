@@ -23,7 +23,6 @@ const day = (ph) => ph === "jour" || ph === "aube" || ph === "crepuscule";
 const WALKERS = []; // villagers here are the heroes themselves
 const FISH = [[4080, 1010, 4200], [4220, 900, 5300]];
 const RIPPLES = [[790, 124, 10], [810, 180, 12], [796, 224, 10], [820, 150, 8], [1080, 380, 18], [1020, 524, 18], [1280, 730, 18], [1344, 816, 16], [1080, 1120, 18], [1320, 1280, 20], [1520, 1380, 20], [3920, 940, 24], [4060, 1000, 30], [4180, 900, 26], [4120, 1080, 28], [4280, 960, 24], [4000, 1040, 22]];
-const LIGHTS = [[3240, 440, 5200], [3420, 450, 6100], [4000, 960, 5700], [1700, 330, 6400], [1250, 760, 5900]];
 const TREASURY = [1330, 300];
 const FAIR = [[1508, 300], [1700, 300]];
 
@@ -156,13 +155,6 @@ export class Ambiance {
     // light on the water
     if (!ice) RIPPLES.forEach(([x, y, w], i) => out.push({ z: 0, el: div().absolute().left(x).top(y).w(w).h(2).bg("#dff6ff").opacity(0.6)
       .loop("opacity", { from: 0, to: night ? 0.45 : 0.85, period: 1700 + i * 310 }).loop("left", { from: x - 5, to: x + 5, period: 3400 + i * 420 }) }));
-    // drifting lights: at the shrine and over the lake, after dark
-    if (!day(phase) || phase === "crepuscule") LIGHTS.forEach(([fx, fy, per], k) => {
-      const pic = (f) => image(`${ART}/fee/${f}.png`).absolute().left(-15).top(-11).w(30).h(23);
-      out.push({ z: 900, el: div().absolute().left(fx).top(fy).w(0).h(0)
-        .loop("left", { from: fx - 30, to: fx + 30, period: per }).loop("top", { from: fy - 10, to: fy + 10, period: per / 2.6 })
-        .child(unswap(pic(0), 260)).child(swap(pic(2), 260)) });
-    });
     // fish leaping: shown only near the top of the arc; a ring where it left the water
     for (const [fx, fy, per] of ice ? [] : FISH) {
       out.push({ z: fy, el: div().absolute().left(fx).top(fy).w(0).h(0)

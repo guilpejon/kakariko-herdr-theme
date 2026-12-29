@@ -54,6 +54,15 @@ To give a session someone else, click the name at the top of its terminal or the
 
 They wave when a session needs you and cheer when it is done. Epona lives in the meadow just south of the fountain. To change names or places, edit `PEOPLE` in `mods/larkwater/kit.js` and `HOMES` in `mods/larkwater/lieux.js`.
 
+## The small life
+
+- **Fairies** drift by the waterfall and in the shrine woods all day. More come out at dawn, at sunset and at night.
+- **Fireflies** glow over the grass and the river at sunset and at night, when it is dry.
+- **Beetles** in four colours wander the grass. They are gone when it snows.
+- **Three rupees** turn in the grass, and a few things lie about: bottled bugs, a cairn, gold ore, a broken pot, acorns and seeds.
+
+To move or remove any of them, edit the lists at the top of `mods/larkwater/bestioles.js` (the beetles are in `betes.js`).
+
 ## The buildings
 
 Click a building and it bounces. Double-click it and it opens:

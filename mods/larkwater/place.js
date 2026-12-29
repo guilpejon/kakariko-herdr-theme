@@ -31,6 +31,7 @@ import { DEMO_LOG } from "./demo.js";
 import { commandPanel, MINI_INSET, MINI_H } from "./commande.js";
 import { LANDS, landShown, skyNow, tellSky, watchSky, weather } from "./ciel.js";
 import { falling } from "./temps.js";
+import { bestioles, decor } from "./bestioles.js";
 import { frozen, water } from "./eau.js";
 import { pickCharacter } from "./choix.js";
 import { DOORS, HOP } from "./portes.js";
@@ -537,8 +538,9 @@ export default class Place {
     this.amb.watch(cx, this.live && !hidden, { phase: sk.phase });
     const life = this.live ? this.amb.things(nightHeroes, sk.phase, working, frozen(land)) : [];
     this.betes.watch(cx, this.live && !hidden);
-    life.push(...this.betes.things(nightHeroes, this.busy));
-    things.push(...life, { z: MILL.z, el: this.sails(look) }, stableHorse(land, this.live && !hidden), ...fires(geo, this.live && !hidden), waterfall(land, this.live && !hidden), fountain(land, this.live && !hidden));
+    life.push(...this.betes.things(nightHeroes, this.busy, frozen(land)));
+    things.push(...life, { z: MILL.z, el: this.sails(look) }, stableHorse(land, this.live && !hidden), ...fires(geo, this.live && !hidden), waterfall(land, this.live && !hidden), fountain(land, this.live && !hidden),
+      ...decor(land, look, this.live && !hidden), ...(this.live && !hidden ? bestioles(land, look) : []));
     const covered = new Set(life.flatMap((th) => (th.box ? behind(th.box) : [])));
     for (const fr of FRONTS) {
       const over = units.some((u) => {

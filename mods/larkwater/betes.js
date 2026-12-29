@@ -25,6 +25,11 @@ const HERD = [
   { id: "cerf3", sp: "cerf", area: [1950, 360, 2040, 384], speed: 18, rest: [6, 15] },
   { id: "chat", sp: "chat", area: [1920, 936, 2010, 954], speed: 24, rest: [10, 26], night: "dort" },
   { id: "chien", sp: "chien", area: [2380, 866, 2500, 884], speed: 40, rest: [2, 7] },
+  // beetles: gone when it snows
+  { id: "scarabee1", sp: "scarabee-vert", area: [1286, 640, 1322, 662], speed: 7, rest: [3, 12], summer: true },
+  { id: "scarabee2", sp: "scarabee-or", area: [2172, 1098, 2240, 1112], speed: 7, rest: [3, 12], summer: true },
+  { id: "scarabee3", sp: "scarabee-bleu", area: [3402, 712, 3426, 744], speed: 7, rest: [3, 12], summer: true },
+  { id: "scarabee4", sp: "scarabee-rouge", area: [736, 1258, 790, 1274], speed: 7, rest: [3, 12], summer: true },
 ];
 const rnd = (a, b) => a + Math.random() * (b - a);
 
@@ -60,9 +65,9 @@ export class Betes {
     Object.assign(m, { a: p.d === undefined ? p.b : m.b, b: p.b, anim: p.anim, left: p.left, t0: now, t1: now + ms });
     m.then = this.plan(a, m);
   }
-  things(night, busy) {
+  things(night, busy, ice) {
     const now = Date.now();
-    return HERD.map((a) => {
+    return HERD.filter((a) => !(ice && a.summer)).map((a) => {
       let m = this.m.get(a.id);
       if (!m) { const p = [rnd(a.area[0], a.area[2]), rnd(a.area[1], a.area[3])]; m = { a: p, b: p, t0: now, t1: now + rnd(500, 6000), anim: "repos", left: Math.random() < 0.5 }; m.then = this.plan(a, m); this.m.set(a.id, m); }
       const k = m.t1 > m.t0 ? Math.min(1, Math.max(0, (now - m.t0) / (m.t1 - m.t0))) : 1;
@@ -73,7 +78,7 @@ export class Betes {
       const step = name === "galop" ? 95 : name === "marche" ? (a.sp === "mouton" ? 420 : 150) : name === "ailes" ? 170 : name === "picore" ? 520 : 640;
       const el = div().absolute().left(w.base[0]).top(w.base[1]).w(0).h(0).child(div().id(`bete-${a.id}`).absolute().left(w.inner[0]).top(w.inner[1]).w(0).h(0)
         .transition("left", { duration: w.dur, easing: "linear" }).transition("top", { duration: w.dur, easing: "linear" })
-        .child(div().absolute().left(-A.w * 0.34).top(-3).w(A.w * 0.68).h(6).rounded_full().bg("#0c1c1040"))
+        .child(div().absolute().left(-A.w * 0.34).top(a.summer ? -2 : -3).w(A.w * 0.68).h(a.summer ? 3 : 6).rounded_full().bg("#0c1c1040"))
         .child(div().when(Boolean(a.nom), (e) => e.id(`${a.id}-nom`).tooltip(a.nom)).absolute().left(-A.w / 2).top(-A.h + 1).w(A.w).h(A.h))
         // this pose and the next one, unseen until its turn: a pose whose pictures come in cold leaves a gap of a few frames
         .children(poses.map(([n, left], q) => {
