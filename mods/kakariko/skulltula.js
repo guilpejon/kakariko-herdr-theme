@@ -5,6 +5,7 @@ import { notify, props, shared, setShared } from "herdr";
 import { frame } from "./betes.js";
 import { BETES } from "./betes-data.js";
 import { stop } from "./kit.js";
+import { sound } from "./sons.js";
 import { frozen } from "./eau.js";
 const DIR = "mods/kakariko/art/betes/skulltula";
 const STORE = "kakariko.skulltula"; // { n: tokens, night: the last night one was caught }
@@ -59,6 +60,7 @@ export class Skulltula {
 
   caught(cx, night) {
     if (this.act) return;
+    sound("araignee");
     this.step(cx, 0);
     if (props()?.demo) return;
     const n = tokens().n + 1;
@@ -69,6 +71,7 @@ export class Skulltula {
   step(cx, i) {
     this.act = i < ACTS.length ? { i, up: false } : null;
     if (this.act) cx.timer.after(ACTS[i][1], (cx) => this.step(cx, i + 1));
+    if (this.act && ACTS[i][0] === "jeton") sound("jeton");
     if (this.act && ACTS[i][0] === "jeton") cx.timer.after(60, (cx) => { if (this.act) this.act.up = true; cx.notify(); }); // drawn first, then it rises
     cx.notify();
   }

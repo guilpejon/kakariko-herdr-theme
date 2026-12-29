@@ -10,6 +10,7 @@ import { CLASSES, RACE_FR, QUEST, heroDesc } from "./kit.js";
 import { gradient } from "./kit.js";
 import { pickCharacter } from "./choix.js";
 import { t } from "./i18n.js";
+import { soundOn, toggleSound } from "./sons.js";
 import { P, frame, frameT, bar, pic, txt, title, button, gem, mark, portraitCard, well } from "./ui.js";
 
 const TONE = { blocked: P.blocked, done: P.done, working: P.working, idle: P.idle, garde: P.guard };
@@ -46,7 +47,13 @@ function card(sel) {
 /** The « Animations » toggle: on = animated heroes, walks, activity scenes and enemies; off = still images. */
 function toggle(anim) {
   return button("animations", [gem(anim.on ? "working" : "idle", true), txt(t("animations"), 15, P.cream, 800), txt(anim.on ? t("yes") : t("no"), 15, anim.on ? P.working : P.muted, 800)],
-    anim.toggle, { tip: anim.on ? t("animOnTip") : t("animOffTip") }).w_full();
+    anim.toggle, { tip: anim.on ? t("animOnTip") : t("animOffTip") }).flex_1();
+}
+
+/** The sounds, on or off, beside it. */
+function soundToggle() {
+  const on = soundOn();
+  return button("sons", [txt("♪", 16, on ? P.working : P.muted, 800), txt(on ? t("yes") : t("no"), 15, on ? P.working : P.muted, 800)], toggleSound, { tip: on ? t("soundOnTip") : t("soundOffTip") });
 }
 
 export function commandPanel(width, minimap, sel, anim = null) {
@@ -56,7 +63,7 @@ export function commandPanel(width, minimap, sel, anim = null) {
     .child(v_flex().absolute().left(T).right(T).top(T).bottom(T).gap(6)
       .child(heading(t("map")))
       .child(div().relative().flex_none().self_start().p(5).bg("#0c140f").child(minimap).children(frame("fin")))
-      .when(Boolean(anim), (el) => el.child(toggle(anim)))
+      .when(Boolean(anim), (el) => el.child(h_flex().w_full().gap(4).child(toggle(anim)).child(soundToggle())))
       .child(card(sel)))
     .children(frame("cadre"));
 }

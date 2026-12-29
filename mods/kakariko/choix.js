@@ -5,6 +5,7 @@ import { h_flex, v_flex } from "gpui-base";
 import { agents, closeOverlay, openOverlay, props } from "herdr";
 import { PEOPLE, chooseCast, clip, guards, heroOf, gradient } from "./kit.js";
 import { t } from "./i18n.js";
+import { sound } from "./sons.js";
 import { P, bar, frame, frameT, portraitCard, title, txt } from "./ui.js";
 
 const COLS = 5, CELL = { w: 96, h: 158 }, GAP = 6, PAD = 8, T = frameT("cadre");
@@ -26,7 +27,7 @@ export class Choix {
       return v_flex().id(`choix-${race}`).relative().flex_none().w(CELL.w).h(CELL.h).pt(8).gap(1).items_center().cursor_pointer()
         .bg(on ? P.enamelHi : P.night).hover((s) => s.bg(P.enamelHi))
         .tooltip(on ? t("castNow", name) : other ? t("castSwap", name, where) : t("castPick", name))
-        .on_click(() => { if (mine && !on) chooseCast(address, race); if (overlay) closeOverlay(overlay); })
+        .on_click(() => { if (mine && !on) { chooseCast(address, race); sound(race); } if (overlay) closeOverlay(overlay); })
         .child(portraitCard({ race }))
         .child(txt(name, 14, on ? P.goldHi : P.cream, 800).whitespace_nowrap())
         .child(txt(on ? t("castHere") : other ? clip(where, 13) : "", 12, on ? P.gold : P.muted, 700).whitespace_nowrap())

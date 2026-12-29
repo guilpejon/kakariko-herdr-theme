@@ -99,6 +99,7 @@ const S = {
     animations: "Animations", yes: "on", no: "off",
     animOnTip: "Animations, scenes and enemies: on.\nClick: still images (saves CPU)",
     animOffTip: "Still images.\nClick: animate the village (scenes, enemies)",
+    soundOnTip: "Village sounds: on.\nClick: silence", soundOffTip: "Village sounds: off.\nClick: turn them on",
     // pane header
     scroll: "Scroll",
     splitR: "Split right", splitD: "Split down", zoom: "Zoom", close: "Close",
@@ -176,6 +177,7 @@ const S = {
     animations: "Animations", yes: "oui", no: "non",
     animOnTip: "Animations, scènes et ennemis : activés.\nClic : images fixes (économise le processeur)",
     animOffTip: "Images fixes.\nClic : animer le village (scènes, ennemis)",
+    soundOnTip: "Sons du village : activés.\nClic : silence", soundOffTip: "Sons du village : coupés.\nClic : les activer",
     scroll: "Parchemin",
     splitR: "Fendre à droite", splitD: "Fendre en bas", zoom: "Agrandir", close: "Fermer",
     building: { grange: "Grange et champs", tour: "Tour des mages", atelier: "Atelier-forge", hotel: "Hôtel de ville", taverne: "Taverne", temple: "Temple de l'Aube", caserne: "Caserne" },

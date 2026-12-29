@@ -5,6 +5,7 @@ import { frame } from "./betes.js";
 import { glint } from "./bestioles.js";
 import { RUBIS } from "./bestioles-data.js";
 import { stop } from "./kit.js";
+import { sound } from "./sons.js";
 const DIR = "mods/kakariko/art/bestioles";
 const STORE = "kakariko.rubis"; // { n: what the bag holds, at: [patch of each rupee], back: [when each one is there again, ms] }
 const MIN = 60_000;
@@ -50,6 +51,7 @@ export class Rubis {
     if (this.up.has(i) || b.back[i] > now) return;
     const fly = { at: b.at[i], on: false };
     this.up.set(i, fly);
+    sound(`rubis-${KINDS[i].c}`);
     if (!props()?.demo) {
       const free = PATCHES.map((_, k) => k).filter((k) => !b.at.includes(k)), at = [...b.at], back = [...b.back];
       at[i] = free[Math.floor(Math.random() * free.length)];

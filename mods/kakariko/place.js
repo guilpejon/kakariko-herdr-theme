@@ -16,6 +16,7 @@ import { Camera } from "./camera.js";
 import { Betes, frame } from "./betes.js";
 import { Skulltula } from "./skulltula.js";
 import { Rubis } from "./rubis.js";
+import { sound } from "./sons.js";
 import { stableHorse } from "./ecurie.js";
 import { fires } from "./feux.js";
 import { fountain, smokes, waterfall } from "./vivant.js";
@@ -252,7 +253,7 @@ export default class Place {
     el = el.child(div().id(`clic-${a.address}`).absolute().left(-ax).top(-ay).w(w).h(hh).cursor_pointer()
       .tooltip(tr("unitTip", heroTitle(h), h.prog, `${a.space_name ?? ""} › ${a.tab_name ?? ""}`, QUEST[st]?.mot ?? tr("onGuardTerm")))
       .on_mouse_down("left", stop)
-      .on_click(() => (a.guard ? run("pane.focus", { pane: a.pane }) : run("agent.focus", { terminal: a.address })))
+      .on_click(() => { sound(u.key); if (a.guard) run("pane.focus", { pane: a.pane }); else run("agent.focus", { terminal: a.address }); })
       .on_mouse_down("right", (_e, cx) => { cx.stop_propagation(); if (!props()?.demo) pickCharacter(a.address); }));
 
     const head = -ay;
@@ -334,8 +335,8 @@ export default class Place {
       .on_hover((over, cx) => { if (over) this.near = k; else if (this.near === k) this.near = null; else return; cx.notify(); })
       .on_click((e, cx) => {
         if (Date.now() - (this.movedAt ?? 0) < 250) return; // the end of a drag, not a click
-        if (e.click_count === 2) this.open(k, cx);
-        else if (e.click_count === 1 && live) this.bounce(k, cx);
+        if (e.click_count === 2) { if (DOORS[k]) sound("porte"); this.open(k, cx); }
+        else if (e.click_count === 1) { sound("batiment"); if (live) this.bounce(k, cx); }
       }));
   }
 

@@ -2,6 +2,7 @@
 // Walks are native transitions; walk cycles are native opacity loops, so nothing redraws while they play.
 import { div, image, walk } from "./zoom.js";
 import { stop } from "./kit.js";
+import { CRIES, sound } from "./sons.js";
 import { BETES } from "./betes-data.js";
 const DIR = "mods/kakariko/art/betes";
 const HERD = [
@@ -84,7 +85,7 @@ export class Betes {
       const el = div().absolute().left(w.base[0]).top(w.base[1]).w(0).h(0).child(div().id(`bete-${a.id}`).absolute().left(w.inner[0]).top(w.inner[1]).w(0).h(0)
         .transition("left", { duration: w.dur, easing: "linear" }).transition("top", { duration: w.dur, easing: "linear" })
         .child(div().absolute().left(-A.w * 0.34).top(a.summer ? -2 : -3).w(A.w * 0.68).h(a.summer ? 3 : 6).rounded_full().bg("#0c1c1040"))
-        .child(div().when(Boolean(a.nom), (e) => e.id(`${a.id}-nom`).tooltip(a.nom)).when(Boolean(a.click), (e) => e.id(`${a.id}-clic`).cursor_pointer().on_mouse_down("left", stop).on_click((_e, cx) => a.click(cx))).absolute().left(-A.w / 2).top(-A.h + 1).w(A.w).h(A.h))
+        .child(div().when(Boolean(a.nom), (e) => e.id(`${a.id}-nom`).tooltip(a.nom)).when(Boolean(CRIES[a.sp]), (e) => e.id(`${a.id}-clic`).cursor_pointer().on_mouse_down("left", stop).on_click(() => sound(CRIES[a.sp]))).absolute().left(-A.w / 2).top(-A.h + 1).w(A.w).h(A.h))
         // this pose and the next one, unseen until its turn: a pose whose pictures come in cold leaves a gap of a few frames
         .children(poses.map(([n, left], q) => {
           const P = BETES[a.sp][n], side = left ? "-l" : "", pic = (f) => image(`${DIR}/${a.sp}/${n}${f}${side}${night ? "-n" : ""}.png`).absolute().left(0).top(0).w(P.w).h(P.h);
