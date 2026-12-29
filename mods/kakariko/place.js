@@ -12,6 +12,7 @@
 // frames aren't synced yet (tools/sync_heroes.py) stand still and breathe natively.
 
 import { div, image, svg, setZoom, walk } from "./zoom.js";
+import { Camera } from "./camera.js";
 import { Betes, frame } from "./betes.js";
 import { stableHorse } from "./ecurie.js";
 import { fires } from "./feux.js";
@@ -78,7 +79,8 @@ export default class Place {
     this.betes = new Betes();
     this.z = 1; // the zoom: 1 = the usual size
     this.busy = false; // true during a zoom or a slide: the view follows the hand, without gliding
-    this.shift = null; // the camera in screen px: `now` moves at once, `glide` moves smoothly
+    this.shift = [0, 0]; // the part of the camera that moves at once, in screen px; the rest glides (camera.js)
+    this.camera = new Camera();
     this.amb = new Ambiance(); // village life: walkers, animals, treasury, fair (only when animated)
     this.live = true; // the « Animations » toggle (shared kakariko.anim): off = still images, no walk, no scenes
     try { this.log = JSON.parse(localStorage.getItem(LOG_KEY) ?? "[]"); } catch { this.log = []; }
@@ -269,20 +271,23 @@ export default class Place {
   tick(cx, need) {
     if (need && !this.timer) {
       this.timer = cx.timer.every(TICK, (cx) => {
-        const s = this.frameSig(Date.now());
-        if (s !== this.sig) { this.sig = s; cx.notify(); }
+        // a redraw in the middle of a trip makes it hitch: until the view arrives, only a new leg is worth one
+        const t = Date.now(), legs = this.frameSig(t, true);
+        if (this.camera.travelling(t) && legs === this.legSig) return;
+        const s = this.frameSig(t);
+        if (s !== this.sig) { this.sig = s; this.legSig = legs; cx.notify(); }
       });
     } else if (!need && this.timer) { this.timer.cancel(); this.timer = null; }
   }
 
   /** What the animated units show at time t (their frames and legs): unchanged = no redraw. */
-  frameSig(t) {
+  frameSig(t, legsOnly = false) {
     let s = "";
     for (const u of this.anims ?? []) {
       const m = this.mob.get(u.addr);
       if (!m) continue;
       const p = this.pos(m, t);
-      const k = u.fps ? Math.floor(((t + u.ph) / 1000) * u.fps) % u.n : 0;
+      const k = u.fps && !legsOnly ? Math.floor(((t + u.ph) / 1000) * u.fps) % u.n : 0;
       s += `${u.addr}:${k}:${p.leg ? p.leg.t0 : "-"};`;
     }
     return s;
@@ -515,6 +520,7 @@ export default class Place {
       this.camX = sel.x - vw / 2;
       this.camY = sel.y - (imm ? 90 : 40) - vh / Z / 2;
     }
+    const following = Boolean(sel) && !this.manual;
     const camX = this.cam(vw);
 
     // frame animation: visible units with frames, or any walking unit
@@ -529,6 +535,7 @@ export default class Place {
     }
     this.tick(cx, !hidden && this.anims.length > 0);
     this.sig = this.frameSig(t);
+    this.legSig = this.frameSig(t, true);
 
     setZoom(Z); // from here to the end of the village, lengths are zoomed
     // depth: units by feet y (+3, like the compositor), front cut-outs above the units behind them
@@ -553,14 +560,24 @@ export default class Place {
     things.sort((p, q) => p.z - q.z);
 
     // immersive layout: the lands around the village (tools/bake_lands.py, terre-data.js) and a vertical camera too
-    const camY = this.camV(), held = this.busy || Boolean(this.drag), want = [-camX * Z, -camY * Z];
-    const sh = (this.shift ??= { now: [0, 0], glide: want.map(Math.round) });
-    if (held) sh.now = want.map((v, i) => v - sh.glide[i]);
-    else sh.glide = want.map((v, i) => Math.round(v) - sh.now[i]);
-    const glide = { duration: 650, easing: "ease-in-out" };
+    const held = this.busy || Boolean(this.drag), cam = this.camera, sh = this.shift;
+    const offset = () => [-this.cam(vw) * Z, -this.camV() * Z], want = offset();
+    const there = (time) => { // the offset that will centre the villager at that time
+      if (!following) return want.map((v, i) => Math.round(v) - sh[i]);
+      const m = this.mob.get(sel.a.address), p = m ? this.pos(m, time) : sel, keep = [this.camX, this.camY];
+      this.camX += p.x - sel.x; this.camY += p.y - sel.y;
+      const o = offset().map((v, i) => Math.round(v) - sh[i]);
+      [this.camX, this.camY] = keep;
+      return o;
+    };
+    if (held && cam.to) { want.forEach((v, i) => { sh[i] = v - cam.to[i]; }); cam.release(); }
+    else if (cam.aim(following ? `${sel.a.address}|${Z}|${vwPx}|${vh}` : `${want.map(Math.round)}`, there, following && sel.leg ? sel.leg.t1 : null, t)) {
+      cx.timer.after(Math.max(16, cam.until - t), (cx) => cx.notify()); // arrived: carry on with the walk, if any
+    }
+    const glide = { duration: cam.dur, easing: cam.easing };
 
-    // the camera glides (650 ms) except while the view is dragged, where it follows the pointer
-    const layer = (id) => div().id(id).absolute().top(sh.glide[1] / Z).left(sh.glide[0] / Z).w(WORLD.w).h(WORLD.h)
+    // the camera glides except while the view is dragged, where it follows the pointer
+    const layer = (id) => div().id(id).absolute().top(cam.to[1] / Z).left(cam.to[0] / Z).w(WORLD.w).h(WORLD.h)
       .transition("left", glide).transition("top", glide);
     const scene = layer("monde")
       .children(this.tiles(this.land, this.live && !hidden))
@@ -572,7 +589,7 @@ export default class Place {
       .children(things.map((th) => th.el))
       .children(smokes(land, geo, this.live && !hidden))
       .children(falling(sk.fx, this.live && !hidden));
-    const world = div().absolute().left(sh.now[0] / Z).top(sh.now[1] / Z).w(0).h(0).child(scene);
+    const world = div().absolute().left(sh[0] / Z).top(sh[1] / Z).w(0).h(0).child(scene);
 
     setZoom(1);
 
