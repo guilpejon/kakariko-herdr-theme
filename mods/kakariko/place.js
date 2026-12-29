@@ -351,7 +351,7 @@ export default class Place {
   }
 
   tiles(land, live) {
-    return [...TILES.map((tl) => image(`${MONDE}/${land}-${tl.k}.webp`).absolute().left(tl.x).top(tl.y).w(tl.w + 1.5 / this.z).h(tl.h + 1.5 / this.z)) /* a hair of overlap: no gap at odd zooms */, ...water(land, live)];
+    return [...TILES.map((tl) => image(`${MONDE}/${land}-${tl.k}.webp`).absolute().left(tl.x).top(tl.y).w(tl.w).h(tl.h)) /* true size, so the front cut-outs line up; neighbours already overlap by 8 px */, ...water(land, live)];
   }
 
   /** The new sky's land fades in over the old one; people, animals and lights change half way. */
