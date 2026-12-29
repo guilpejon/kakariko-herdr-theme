@@ -1,6 +1,7 @@
 // The animals. Each one wanders inside its own ground (x0, y0, x1, y1), pausing between walks.
 // Walks are native transitions; walk cycles are native opacity loops, so nothing redraws while they play.
 import { div, image, walk } from "./zoom.js";
+import { stop } from "./kit.js";
 import { BETES } from "./betes-data.js";
 const DIR = "mods/kakariko/art/betes";
 const HERD = [
@@ -45,12 +46,12 @@ export function frame(k, n, step, make) {
 }
 
 export class Betes {
-  constructor() { this.m = new Map(); this.timer = null; this.night = false; }
+  constructor(herd = HERD) { this.herd = herd; this.m = new Map(); this.timer = null; this.night = false; }
   watch(cx, on) {
     if (on && !this.timer) this.timer = cx.timer.every(1000, (cx) => {
       const now = Date.now();
       let changed = false;
-      for (const a of HERD) { const m = this.m.get(a.id); if (m && now >= m.t1) { this.next(a, m, now); changed = true; } }
+      for (const a of this.herd) { const m = this.m.get(a.id); if (m && now >= m.t1) { this.next(a, m, now); changed = true; } }
       if (changed) cx.notify();
     });
     else if (!on && this.timer) { this.timer.cancel(); this.timer = null; }
@@ -69,9 +70,9 @@ export class Betes {
   things(night, busy, ice) {
     const now = Date.now();
     if (this.night && !night) // morning: the sleepers do not lie in
-      for (const a of HERD) { const m = this.m.get(a.id); if (m && a.night && m.a === m.b) m.t1 = Math.min(m.t1, now + rnd(...a.rest) * 1000); }
+      for (const a of this.herd) { const m = this.m.get(a.id); if (m && a.night && m.a === m.b) m.t1 = Math.min(m.t1, now + rnd(...a.rest) * 1000); }
     this.night = Boolean(night);
-    return HERD.filter((a) => !(ice && a.summer)).map((a) => {
+    return this.herd.filter((a) => !(ice && a.summer)).map((a) => {
       let m = this.m.get(a.id);
       if (!m) { const p = [rnd(a.area[0], a.area[2]), rnd(a.area[1], a.area[3])]; m = { a: p, b: p, t0: now, t1: now + rnd(500, 6000), anim: "repos", left: Math.random() < 0.5 }; m.then = this.plan(a, m); this.m.set(a.id, m); }
       const k = m.t1 > m.t0 ? Math.min(1, Math.max(0, (now - m.t0) / (m.t1 - m.t0))) : 1;
@@ -83,7 +84,7 @@ export class Betes {
       const el = div().absolute().left(w.base[0]).top(w.base[1]).w(0).h(0).child(div().id(`bete-${a.id}`).absolute().left(w.inner[0]).top(w.inner[1]).w(0).h(0)
         .transition("left", { duration: w.dur, easing: "linear" }).transition("top", { duration: w.dur, easing: "linear" })
         .child(div().absolute().left(-A.w * 0.34).top(a.summer ? -2 : -3).w(A.w * 0.68).h(a.summer ? 3 : 6).rounded_full().bg("#0c1c1040"))
-        .child(div().when(Boolean(a.nom), (e) => e.id(`${a.id}-nom`).tooltip(a.nom)).absolute().left(-A.w / 2).top(-A.h + 1).w(A.w).h(A.h))
+        .child(div().when(Boolean(a.nom), (e) => e.id(`${a.id}-nom`).tooltip(a.nom)).when(Boolean(a.click), (e) => e.id(`${a.id}-clic`).cursor_pointer().on_mouse_down("left", stop).on_click((_e, cx) => a.click(cx))).absolute().left(-A.w / 2).top(-A.h + 1).w(A.w).h(A.h))
         // this pose and the next one, unseen until its turn: a pose whose pictures come in cold leaves a gap of a few frames
         .children(poses.map(([n, left], q) => {
           const P = BETES[a.sp][n], side = left ? "-l" : "", pic = (f) => image(`${DIR}/${a.sp}/${n}${f}${side}${night ? "-n" : ""}.png`).absolute().left(0).top(0).w(P.w).h(P.h);
