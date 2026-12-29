@@ -8,29 +8,30 @@ const HERD = [
   { id: "cheval2", sp: "cheval", area: [1980, 1252, 2120, 1304], speed: 22, run: 78, rest: [5, 14] },
   { id: "jument", sp: "jument", area: [2838, 948, 2938, 984], speed: 20, rest: [6, 16] },
   { id: "jument2", sp: "jument", area: [2374, 1188, 2514, 1236], speed: 20, rest: [6, 16] },
-  { id: "mouton1", sp: "mouton", area: [2762, 416, 2842, 456], speed: 9, rest: [8, 21] },
-  { id: "mouton2", sp: "mouton", area: [2824, 354, 2904, 394], speed: 9, rest: [8, 21] },
-  { id: "mouton3", sp: "mouton", area: [2706, 408, 2786, 448], speed: 9, rest: [8, 21] },
-  { id: "mouton4", sp: "mouton", area: [1790, 1000, 1838, 1030], speed: 9, rest: [8, 21] },
-  { id: "mouton5", sp: "mouton", area: [1348, 1132, 1428, 1172], speed: 9, rest: [8, 21] },
-  { id: "poule1", sp: "poule", area: [194, 1198, 262, 1226], speed: 16, rest: [3, 9], alt: ["picore", "ailes"] },
-  { id: "poule2", sp: "poule", area: [382, 796, 462, 820], speed: 16, rest: [3, 9], alt: ["picore", "ailes"] },
-  { id: "poussin1", sp: "poussin", area: [180, 1166, 240, 1194], speed: 20, rest: [1, 5] },
-  { id: "poussin2", sp: "poussin", area: [184, 1166, 244, 1194], speed: 20, rest: [1, 5] },
-  { id: "poussin3", sp: "poussin", area: [480, 788, 540, 812], speed: 20, rest: [1, 5] },
-  { id: "poule3", sp: "poule", area: [2506, 404, 2586, 432], speed: 16, rest: [3, 9], alt: ["picore", "ailes"] },
-  { id: "poule4", sp: "poule", area: [1710, 1128, 1790, 1152], speed: 16, rest: [3, 9], alt: ["picore", "ailes"] },
-  { id: "mouton6", sp: "mouton", area: [3122, 960, 3222, 1000], speed: 9, rest: [8, 21] },
+  { id: "mouton1", sp: "mouton", area: [2762, 416, 2842, 456], speed: 9, rest: [8, 21], night: "dort" },
+  { id: "mouton2", sp: "mouton", area: [2824, 354, 2904, 394], speed: 9, rest: [8, 21], night: "dort" },
+  { id: "mouton3", sp: "mouton", area: [2706, 408, 2786, 448], speed: 9, rest: [8, 21], night: "dort" },
+  { id: "mouton4", sp: "mouton", area: [1790, 1000, 1838, 1030], speed: 9, rest: [8, 21], night: "dort" },
+  { id: "mouton5", sp: "mouton", area: [1348, 1132, 1428, 1172], speed: 9, rest: [8, 21], night: "dort" },
+  { id: "poule1", sp: "poule", area: [194, 1198, 262, 1226], speed: 16, rest: [3, 9], alt: ["picore", "ailes"], night: "dort" },
+  { id: "poule2", sp: "poule", area: [382, 796, 462, 820], speed: 16, rest: [3, 9], alt: ["picore", "ailes"], night: "dort" },
+  { id: "poussin1", sp: "poussin", area: [180, 1166, 240, 1194], speed: 20, rest: [1, 5], night: "dort" },
+  { id: "poussin2", sp: "poussin", area: [184, 1166, 244, 1194], speed: 20, rest: [1, 5], night: "dort" },
+  { id: "poussin3", sp: "poussin", area: [480, 788, 540, 812], speed: 20, rest: [1, 5], night: "dort" },
+  { id: "poule3", sp: "poule", area: [2506, 404, 2586, 432], speed: 16, rest: [3, 9], alt: ["picore", "ailes"], night: "dort" },
+  { id: "poule4", sp: "poule", area: [1710, 1128, 1790, 1152], speed: 16, rest: [3, 9], alt: ["picore", "ailes"], night: "dort" },
+  { id: "renard", sp: "renard", area: [3122, 960, 3222, 1000], speed: 26, rest: [7, 18], alt: ["couche", "veille"], night: "dort" },
   { id: "chat2", sp: "chat", area: [3698, 718, 3778, 750], speed: 24, rest: [10, 26], night: "dort" },
-  { id: "mouton7", sp: "mouton", area: [1950, 360, 2040, 384], speed: 9, rest: [8, 21] },
+  { id: "mouton6", sp: "mouton", area: [1950, 360, 2040, 384], speed: 9, rest: [8, 21], night: "dort" },
   { id: "chat", sp: "chat", area: [1920, 936, 2010, 954], speed: 24, rest: [10, 26], night: "dort" },
-  { id: "chien", sp: "chien", area: [2380, 866, 2500, 884], speed: 40, rest: [2, 7] },
+  { id: "chien", sp: "chien", area: [2380, 866, 2500, 884], speed: 40, rest: [2, 7], night: "dort" },
   // beetles: gone when it snows
   { id: "scarabee1", sp: "scarabee-vert", area: [1286, 640, 1322, 662], speed: 7, rest: [3, 12], summer: true },
   { id: "scarabee2", sp: "scarabee-or", area: [2172, 1098, 2240, 1112], speed: 7, rest: [3, 12], summer: true },
   { id: "scarabee3", sp: "scarabee-bleu", area: [3402, 712, 3426, 744], speed: 7, rest: [3, 12], summer: true },
   { id: "scarabee4", sp: "scarabee-rouge", area: [736, 1258, 790, 1274], speed: 7, rest: [3, 12], summer: true },
 ];
+const SLEEP = [90, 240]; // at night, those with a sleeping pose stay down this long between walks (seconds)
 const rnd = (a, b) => a + Math.random() * (b - a);
 
 /** One frame of a back-and-forth cycle, shown only in its own slice of the loop. It leaves once the next one is solid, so nothing shows through. */
@@ -44,7 +45,7 @@ export function frame(k, n, step, make) {
 }
 
 export class Betes {
-  constructor() { this.m = new Map(); this.timer = null; }
+  constructor() { this.m = new Map(); this.timer = null; this.night = false; }
   watch(cx, on) {
     if (on && !this.timer) this.timer = cx.timer.every(1000, (cx) => {
       const now = Date.now();
@@ -61,12 +62,15 @@ export class Betes {
     return { anim: a.run && d > 70 && Math.random() < 0.5 ? "galop" : "marche", left: Math.abs(dx) > 4 ? dx < 0 : m.left, b, d };
   }
   next(a, m, now) {
-    const p = m.then, ms = p.d === undefined ? rnd(...a.rest) * 1000 : (p.d / (p.anim === "galop" ? a.run : a.speed)) * 1000;
+    const p = m.then, ms = p.d === undefined ? rnd(...(this.night && a.night ? SLEEP : a.rest)) * 1000 : (p.d / (p.anim === "galop" ? a.run : a.speed)) * 1000;
     Object.assign(m, { a: p.d === undefined ? p.b : m.b, b: p.b, anim: p.anim, left: p.left, t0: now, t1: now + ms });
     m.then = this.plan(a, m);
   }
   things(night, busy, ice) {
     const now = Date.now();
+    if (this.night && !night) // morning: the sleepers do not lie in
+      for (const a of HERD) { const m = this.m.get(a.id); if (m && a.night && m.a === m.b) m.t1 = Math.min(m.t1, now + rnd(...a.rest) * 1000); }
+    this.night = Boolean(night);
     return HERD.filter((a) => !(ice && a.summer)).map((a) => {
       let m = this.m.get(a.id);
       if (!m) { const p = [rnd(a.area[0], a.area[2]), rnd(a.area[1], a.area[3])]; m = { a: p, b: p, t0: now, t1: now + rnd(500, 6000), anim: "repos", left: Math.random() < 0.5 }; m.then = this.plan(a, m); this.m.set(a.id, m); }
