@@ -66,8 +66,8 @@ export function watchSky(cx) {
 /** aube, jour, soir or nuit: around the real sunrise and sunset, or at usual hours until they are known. */
 export function phaseAt(d, sun = load()) {
   const { rise = 6 * 60 + 20, set = 18 * 60 + 20 } = sun, t = d.getHours() * 60 + d.getMinutes();
-  if (t >= rise - 40 && t < rise + 60) return "aube";
-  if (t >= set - 60 && t < set + 40) return "soir";
+  if (t >= rise - 25 && t < rise + 60) return "aube";
+  if (t >= set - 60 && t < set + 25) return "soir";
   return t >= rise + 60 && t < set - 60 ? "jour" : "nuit";
 }
 
