@@ -19,6 +19,25 @@ To update, run `git pull && ./install.sh`. The version it replaces is kept in `b
 
 `./install.sh --with-activity` also shows what each Claude Code session is doing (reading, editing, testing). It adds hooks to `~/.claude/settings.json` and keeps a copy of the old file next to it.
 
+## The villagers
+
+Each session is one person, who stays the same until it closes. Nobody appears twice until all ten are taken.
+
+| Who | Works at |
+| --- | --- |
+| Link, with Navi | Watchtower |
+| Impa | Watchtower (plain terminals get her first) |
+| Zelda | Moot Hall |
+| Anju | Kitchen garden |
+| Cucco Lady | Ranch road |
+| Guru-Guru | Market |
+| Mido | Shrine |
+| Master Smith | Forge |
+| Darunia | Hall of Echoes |
+| Ruto | Lake |
+
+They work while the session works, rest by the fountain when it is idle, wave when it needs you and cheer when it is done. Epona grazes south of the river bridge. To change names or places, edit `PEOPLE` in `mods/larkwater/kit.js`.
+
 ## The buildings
 
 Click a building and it bounces. Double-click it and it opens:
@@ -52,6 +71,8 @@ If the weather cannot be reached for two hours, the village keeps to the time of
 ### What goes online
 
 While the village is shown, it asks `ipwho.is` for your approximate position from your internet address, then `open-meteo.com` for the weather at that position, rounded to about 10 km. With a VPN, you get the VPN's weather. Nothing else is sent.
+
+The river and the lake move too. "Animations" under the map turns all movement off.
 
 ## Keys
 

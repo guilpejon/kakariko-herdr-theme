@@ -5,7 +5,7 @@
 import { phaseAt } from "./ciel.js";
 import { div, image, svg, PathBuilder, Background } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { home, readTextFile, panes } from "herdr";
+import { home, readTextFile, panes, shared, setShared } from "herdr";
 import { t, tbl } from "./i18n.js";
 
 export const ART = "mods/larkwater/art";
@@ -49,14 +49,39 @@ export function folder(cwd) {
 
 // ------------------------------------------------------------------ heroes
 
-// Display names in the current language (the keys stay as the art file names use them).
-export const RACE_FR = tbl("race");
-const NAMES = {
-  c0: ["Rowan", "Alder", "Linden"], c1: ["Tobin", "Perrin", "Corin"], c2: ["Marigold", "Poppy", "Tansy"], c3: ["Sorrel", "Fennick", "Bracken"],
-  c4: ["Ysolde", "Elowen", "Maris"], c5: ["Osric", "Harlan", "Bertram"], c6: ["Boulder", "Mossback", "Cobble"], c7: ["Nerine", "Ripple", "Coral"],
+/** Everyone who can live here: who they are, and where they work (see lieux.js). The key is the art folder. */
+const PEOPLE = {
+  link: ["Link", "Hero of Time", "garde"],
+  zelda: ["Zelda", "Princess of Hyrule", "scribe"],
+  anju: ["Anju", "cucco keeper", "jardin"],
+  cucco: ["Cucco Lady", "cucco breeder", "bucheron"],
+  guru: ["Guru-Guru", "music box man", "marchand"],
+  c3: ["Mido", "Kokiri", "herbes"],
+  c5: ["Master Smith", "swordsmith", "forge"],
+  c6: ["Darunia", "Goron chief", "carriere"],
+  c7: ["Ruto", "Zora princess", "peche"],
+  impa: ["Impa", "Sheikah guardian", "garde"], // keeps watch over the plain terminals first
 };
-const JOBS = { c0: "bucheron", c1: "marchand", c2: "jardin", c3: "herbes", c4: "scribe", c5: "forge", c6: "carriere", c7: "peche" };
-const JOB_NAMES = { bucheron: "woodcutter", marchand: "merchant", jardin: "gardener", herbes: "herbalist", scribe: "scribe", forge: "smith", carriere: "quarrier", peche: "fisher", garde: "guard" };
+export const RACE_FR = tbl("race");
+const RACES = Object.keys(PEOPLE), CAST = "larkwater.cast";
+let cast = null; // address -> key
+
+/** Gives every terminal its own person, and keeps it while the terminal lives. Nobody appears twice until all are taken. */
+export function castAll(list) {
+  const was = cast ?? shared(CAST) ?? {}, next = {}, count = {};
+  for (const { address } of list) if (PEOPLE[was[address]]) { next[address] = was[address]; count[was[address]] = (count[was[address]] ?? 0) + 1; }
+  for (const { address, guard } of list) {
+    if (next[address]) continue;
+    const h = hash(address) % (RACES.length - 1), agents = RACES.slice(0, -1), turn = [...agents.slice(h), ...agents.slice(0, h)];
+    const order = guard ? ["impa", ...turn] : [...turn, "impa"], least = Math.min(...order.map((r) => count[r] ?? 0));
+    const who = order.find((r) => (count[r] ?? 0) === least);
+    next[address] = who; count[who] = (count[who] ?? 0) + 1;
+  }
+  cast = next;
+  const now = shared(CAST) ?? {}, keys = Object.keys(next);
+  if (keys.length !== Object.keys(now).length || keys.some((a) => now[a] !== next[a])) setShared(CAST, next);
+}
+const JOB_NAMES = { bucheron: "rancher", marchand: "merchant", jardin: "gardener", herbes: "herbalist", scribe: "scribe", forge: "smith", carriere: "quarrier", peche: "fisher", garde: "guard" };
 
 export const CLASSES = Object.fromEntries(Object.entries(JOB_NAMES).map(([k, nom]) => [k, { nom, bat: k, item: "" }]));
 
@@ -71,17 +96,14 @@ export function classOf(program) {
   return "voleur";
 }
 
-/** Everything that makes a terminal a villager-hero, stable for its address. */
+/** Who a terminal is: the person the village gave it, or a first guess until it has. */
 export function heroOf(address, program) {
-  const h = hash(address);
-  const race = `c${h % 8}`;
-  const cls = program?.shell || program?.key === "shell" ? "garde" : JOBS[race];
-  const list = NAMES[race];
-  return { race, cls, name: list[(h >>> 5) % list.length], prog: program?.name ?? "agent", sprite: "", item: "" };
+  const shell = program?.shell || program?.key === "shell", given = (cast ?? shared(CAST) ?? {})[address];
+  const race = PEOPLE[given] ? given : shell ? "impa" : RACES[hash(address) % (RACES.length - 1)];
+  return { race, cls: shell ? "garde" : PEOPLE[race][2], name: PEOPLE[race][0], prog: program?.name ?? "agent", sprite: "", item: "" };
 }
 
-/** "Orc mage" / "mage orque". */
-export const heroDesc = (h) => t("hero", RACE_FR[h.race], CLASSES[h.cls].nom);
+export const heroDesc = (h) => PEOPLE[h.race]?.[1] ?? CLASSES[h.cls]?.nom ?? "";
 export const heroTitle = (h) => `${h.name}, ${heroDesc(h)}`;
 
 /** Per state: `mot` (the short word) and `fr` (the chronicle verb), in the current language. */

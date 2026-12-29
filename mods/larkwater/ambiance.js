@@ -161,7 +161,7 @@ export class Ambiance {
       const pic = (f) => image(`${ART}/fee/${f}.png`).absolute().left(-15).top(-11).w(30).h(23);
       out.push({ z: 900, el: div().absolute().left(fx).top(fy).w(0).h(0)
         .loop("left", { from: fx - 30, to: fx + 30, period: per }).loop("top", { from: fy - 10, to: fy + 10, period: per / 2.6 })
-        .child(unswap(pic(k), 260)).child(swap(pic(3), 260)) });
+        .child(unswap(pic(0), 260)).child(swap(pic(2), 260)) });
     });
     // fish leaping: shown only near the top of the arc; a ring where it left the water
     for (const [fx, fy, per] of FISH) {

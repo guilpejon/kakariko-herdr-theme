@@ -4,7 +4,7 @@ import { div, image, walk } from "./zoom.js";
 import { BETES } from "./betes-data.js";
 const DIR = "mods/larkwater/art/betes";
 const HERD = [
-  { id: "cheval", sp: "cheval", area: [1348, 1128, 1440, 1172], speed: 22, run: 78, rest: [5, 14] },
+  { id: "epona", sp: "epona", nom: "Epona", area: [1348, 1128, 1440, 1172], speed: 22, run: 78, rest: [5, 14], alt: ["broute"], night: "dort" },
   { id: "cheval2", sp: "cheval", area: [1980, 1252, 2120, 1304], speed: 22, run: 78, rest: [5, 14] },
   { id: "jument", sp: "jument", area: [2838, 948, 2938, 984], speed: 20, rest: [6, 16] },
   { id: "jument2", sp: "jument", area: [2374, 1188, 2514, 1236], speed: 20, rest: [6, 16] },
@@ -74,7 +74,7 @@ export class Betes {
       const el = div().absolute().left(w.base[0]).top(w.base[1]).w(0).h(0).child(div().id(`bete-${a.id}`).absolute().left(w.inner[0]).top(w.inner[1]).w(0).h(0)
         .transition("left", { duration: w.dur, easing: "linear" }).transition("top", { duration: w.dur, easing: "linear" })
         .child(div().absolute().left(-A.w * 0.34).top(-3).w(A.w * 0.68).h(6).rounded_full().bg("#0c1c1040"))
-        .child(div().id(`${a.id}-${name}${sfx}`).absolute().left(-A.w / 2).top(-A.h + 1).w(A.w).h(A.h)
+        .child(div().id(`${a.id}-${name}${sfx}`).when(Boolean(a.nom), (e) => e.tooltip(a.nom)).absolute().left(-A.w / 2).top(-A.h + 1).w(A.w).h(A.h)
           .children(Array.from({ length: A.n }, (_, i) => frame(i, A.n, step, (f) => image(`${DIR}/${a.sp}/${name}${f}${sfx}.png`).absolute().left(0).top(0).w(A.w).h(A.h))))));
       return { z: at[1] + 3, el, box: { x: at[0] - A.w / 2, y: at[1] - A.h, w: A.w, h: A.h, fy: at[1] } };
     });

@@ -21,6 +21,7 @@
 import { div, image } from "./zoom.js";
 import { home, readTextFile } from "herdr";
 import { hash, UI, C, heroOf } from "./kit.js";
+import { frame } from "./betes.js";
 import { CREATURES } from "./creatures-data.js";
 import { t as tr } from "./i18n.js";
 
@@ -151,10 +152,9 @@ export class Activites {
     }
   }
 
-  /** The anim a scene plays (null = the status default). */
-  anim(addr) {
-    const sc = this.scene(addr);
-    return sc === "pense" ? "idle" : sc === "eclaire" ? "idle" : sc === "medite" ? "rest" : sc ? "work" : null;
+  /** The anims a working unit would like to play, best first: not everyone has them all. */
+  anims(addr) {
+    return { pense: ["think", "stand"], eclaire: ["look", "think", "stand"], medite: ["rest"], test: ["test", "work"] }[this.scene(addr)] ?? ["work"];
   }
 
   /** Extra layers hung from a unit's feet point, for its scene. `head` = top of the hero sprite. */
@@ -199,15 +199,14 @@ export class Activites {
       out.push(div().absolute().left(-4).top(head - 14).w(8).h(12).rounded(2).bg("#c9a7ff").border_1().border_color("#5b2ca8")
         .loop("top", { from: head - 12, to: head - 18, period: 1800 }).loop("opacity", { from: 0.55, to: 1, period: 1200 }));
     }
-    // familiars: one wisp per running subagent (any scene)
+    // one fairy per running subagent (any scene)
     const subs = Math.min(4, s?.subs ?? 0);
     for (let k = 0; k < subs; k++) {
       const per = 4200 + k * 900, far = (k % 2 ? -1 : 1) * (90 + k * 40), y0 = head + 10 - k * 9;
-      out.push(div().absolute().left(0).top(y0).size(14).rounded_full().bg("#9ff3ff33")
+      out.push(div().absolute().left(0).top(y0).w(0).h(0)
         .loop("left", { from: -7, to: far, period: per })
         .loop("top", { from: y0, to: y0 - 22, period: per / 3 })
-        .child(div().absolute().left(4).top(4).size(6).rounded_full().bg("#e6fdff")
-          .loop("opacity", { from: 0.6, to: 1, period: 500 + k * 90 })));
+        .children([0, 1, 2].map((f) => frame(f, 3, 90 + k * 12, (i) => image(`${ART}/fee/${i}.png`).absolute().left(-10).top(-8).w(20).h(15)))));
     }
     const says = []; // short bubbles, stacked upwards so they never cover each other
     // git commit: a wax seal pops over the head, "Sealed!"

@@ -12,7 +12,7 @@
 // frames aren't synced yet (tools/sync_heroes.py) stand still and breathe natively.
 
 import { div, image, svg, setZoom, walk } from "./zoom.js";
-import { Betes } from "./betes.js";
+import { Betes, frame } from "./betes.js";
 import { stableHorse } from "./ecurie.js";
 import { fires } from "./feux.js";
 import { smokes, waterfall } from "./vivant.js";
@@ -20,7 +20,7 @@ import { PALES } from "./pales-data.js";
 import { button, txt, P } from "./ui.js";
 import { h_flex, v_flex } from "gpui-base";
 import { agents, spaces, run, setAgentOrder, props, focused, layout, shared, setShared } from "herdr";
-import { UI, C, hash, clip, heroOf, heroTitle, guards, QUEST, stop } from "./kit.js";
+import { UI, C, hash, clip, castAll, heroOf, heroTitle, guards, QUEST, stop } from "./kit.js";
 import { WORLD, TILES, FRONTS } from "./monde-data.js";
 import { HEROES } from "./heros-data.js";
 import { SPOTS, REST, BUILDINGS, PLACES, market, HUB, MILL, GLOWS, route, onPath } from "./lieux.js";
@@ -183,9 +183,10 @@ export default class Place {
   /** The anim a unit plays now, and its sprite info (falls back to the standing sprite). */
   anim(u) {
     const H = HEROES[u.key];
-    let name;
-    if (u.leg) name = walkAnim(u.leg.b[0] - u.leg.a[0], u.leg.b[1] - u.leg.a[1]);
-    else name = (u.a.status === "working" && this.act.anim(u.a.address)) || (u.a.status === "working" ? "work" : u.a.status === "idle" ? "rest" : "idle");
+    const st = u.a.status;
+    const want = u.leg ? [walkAnim(u.leg.b[0] - u.leg.a[0], u.leg.b[1] - u.leg.a[1])]
+      : st === "working" ? this.act.anims(u.a.address) : { idle: ["rest"], blocked: ["wave"], done: ["cheer"], garde: ["look"] }[st] ?? [];
+    const name = want.find((n) => H?.anims?.[n]);
     const info = H?.anims?.[name];
     if (info) return { name, info, frames: true };
     return { name: "stand", info: H?.stand ?? { w: 50, h: 85, ax: 25, ay: 83 }, frames: false };
@@ -222,6 +223,7 @@ export default class Place {
           .when(this.live, (e) => e.loop("top", u.leg ? { from: 0, to: -2, period: 380 } : { from: 0, to: -1, period: 2600 + (hash(a.address) % 900) })));
     }
     el = el.child(body);
+    if (u.key === "link" && this.live) el = el.child(this.navi(-ay)); // she never leaves him
 
     // hit box, tooltip, click
     el = el.child(div().id(`clic-${a.address}`).absolute().left(-ax).top(-ay).w(w).h(hh).cursor_pointer()
@@ -249,6 +251,12 @@ export default class Place {
         .child(div().h_full().w(st === "blocked" ? 8 : 28).bg(st === "blocked" ? "#e5685a" : "#7dff6a")));
     }
     return div().absolute().left(w0.base[0]).top(w0.base[1]).w(0).h(0).child(el);
+  }
+
+  navi(head) {
+    const pic = (f) => image(`${ART}/fee/${f}.png`).absolute().left(-15).top(-11).w(30).h(23);
+    return div().id("navi").absolute().left(-30).top(head).w(0).h(0).loop("left", { from: -36, to: -24, period: 2300 }).loop("top", { from: head - 4, to: head + 10, period: 1500 })
+      .children([0, 1, 2].map((k) => frame(k, 3, 90, pic)));
   }
 
   // ---------------------------------------------------------------- the frame timer
@@ -477,6 +485,7 @@ export default class Place {
     if (!props()?.demo) setAgentOrder(order.map((a) => a.address));
     const gs = guards().slice(0, 4).map((p) => ({ address: p.terminal, pane: p.pane, guard: true, status: "garde", program: p.program, tab_name: p.title, focused: p.focused }));
     this.act.watch(cx, order, this.hidden(), !this.live);
+    if (!props()?.demo && !this.hidden()) castAll([...order, ...gs]);
     const units = this.units([...order, ...gs], t);
 
     // the selected unit = the focused agent (or the focused shell)

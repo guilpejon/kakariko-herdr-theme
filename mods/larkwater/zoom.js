@@ -25,6 +25,7 @@ export const image = (p) => {
   if (Z <= 1) return scaled(i0(p));
   const z = Z, el = d0().overflow_hidden(), proto = Object.getPrototypeOf(el);
   for (const k of ["left", "top"]) el[k] = function (n) { return proto[k].call(this, n * z); };
+  el.loop = function (prop, o) { return proto.loop.call(this, prop, MOVES.has(prop) ? { ...o, from: o.from * z, to: o.to * z } : o); };
   let w = 0;
   const fill = (h) => el.child(i0(p).absolute().left(-1).top(-1).w(w * z + 2).h(h * z + 2));
   el.w = function (n) { w = n; return proto.w.call(this, n * z); };
