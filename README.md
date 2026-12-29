@@ -25,20 +25,20 @@ Each session is one person, who stays the same until it closes. Nobody appears t
 
 To give a session someone else, click the name at the top of its terminal or the big portrait under the map, or right-click the villager. If that person already has a session, the two trade places.
 
-| Who | Works at |
-| --- | --- |
-| Link, with Navi | Watchtower |
-| Impa | Watchtower (plain terminals get her first) |
-| Zelda | Moot Hall |
-| Anju | Kitchen garden |
-| Cucco Lady | Ranch road |
-| Guru-Guru | Market |
-| Mido | Shrine |
-| Master Smith | Forge |
-| Darunia | Hall of Echoes |
-| Ruto | Lake |
+| Who | While working | While idle |
+| --- | --- | --- |
+| Link, with Navi | sword practice on the hay bale by the Watchtower | dozes in the meadow south of the fountain |
+| Zelda | copies the notice board by the fountain | dreams on the left plaza bench |
+| Malon | waters the kitchen garden | stands in Epona's meadow, eyes closed |
+| Saria | picks flowers in the woods below the shrine | stands by the fountain, eyes closed |
+| Darunia | lifts and stacks boulders beside the Hall of Echoes | sits before its steps |
+| Ruto | fishes from the lake's beach | kneels at the water's edge |
+| Anju | feeds a cucco at the ranch | sits on the right plaza bench |
+| Cucco Lady | carries cuccos by the barn | kneels against the hay bales |
+| Guru-Guru | plays his music box in front of the market | sits on the plaza |
+| Impa | sword drill at the Watchtower (plain terminals get her first) | meditates at its door |
 
-They work while the session works, rest by the fountain when it is idle, wave when it needs you and cheer when it is done. Epona grazes south of the river bridge. To change names or places, edit `PEOPLE` in `mods/larkwater/kit.js`.
+They wave when a session needs you and cheer when it is done. Epona lives in the meadow just south of the fountain. To change names or places, edit `PEOPLE` in `mods/larkwater/kit.js` and `HOMES` in `mods/larkwater/lieux.js`.
 
 ## The buildings
 

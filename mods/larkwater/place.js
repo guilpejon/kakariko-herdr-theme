@@ -20,10 +20,10 @@ import { PALES } from "./pales-data.js";
 import { button, txt, P } from "./ui.js";
 import { h_flex, v_flex } from "gpui-base";
 import { agents, spaces, run, setAgentOrder, props, focused, layout, shared, setShared } from "herdr";
-import { UI, C, hash, clip, castAll, heroOf, heroTitle, guards, QUEST, stop } from "./kit.js";
+import { UI, C, hash, clip, PEOPLE, castAll, heroOf, heroTitle, guards, QUEST, stop } from "./kit.js";
 import { WORLD, TILES, FRONTS } from "./monde-data.js";
 import { HEROES } from "./heros-data.js";
-import { SPOTS, REST, BUILDINGS, PLACES, market, HUB, MILL, GLOWS, route, onPath } from "./lieux.js";
+import { SPOTS, REST, HOMES, BUILDINGS, PLACES, market, HUB, MILL, GLOWS, route, onPath } from "./lieux.js";
 import { t as tr, detectLang } from "./i18n.js";
 import { Activites } from "./activite.js";
 import { Ambiance, behind } from "./ambiance.js";
@@ -99,7 +99,7 @@ export default class Place {
       for (const a of list) {
         const was = this.prev.get(a.address);
         const h = heroOf(a.address, a.program);
-        const where = a.status === "idle" ? tr("campfire") : placeName(h.cls);
+        const own = h.cls === PEOPLE[h.race]?.[2] ? HOMES[h.race] : null, where = a.status === "idle" ? own?.by ?? tr("campfire") : own?.at ?? placeName(h.cls);
         const quest = a.tab_name && !/^\d+$/.test(a.tab_name) ? tr("quoted", clip(a.tab_name, 34)) : "";
         if (!was) this.say(`[${where}] ${tr("arrives", heroTitle(h), h.prog)}`, a.status, a.address);
         else if (was.status !== a.status) {
@@ -137,7 +137,8 @@ export default class Place {
     const want = list.map((a) => {
       const h = a.demoHero ? { ...heroOf(a.address, a.program), race: RACE_FR[a.demoHero.split("-")[0]], cls: CLS_FR[a.demoHero.split("-")[1]] } : heroOf(a.address, a.program);
       const group = a.status === "idle" ? "repos" : WORK[h.cls];
-      return { a, h, group, spots: group === "repos" ? REST : SPOTS[group] };
+      const common = group === "repos" ? REST : SPOTS[group], own = h.cls === PEOPLE[h.race]?.[2] ? HOMES[h.race]?.[group === "repos" ? "rest" : "work"] : null;
+      return { a, h, group: own ? `${h.race} ${group}` : group, spots: own ? [own, ...common] : common };
     });
     // keep a unit on its current spot when it stays in the same group (no shuffling)
     for (const u of want) {

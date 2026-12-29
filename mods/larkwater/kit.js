@@ -53,22 +53,24 @@ export function folder(cwd) {
 export const PEOPLE = {
   link: ["Link", "Hero of Time", "garde"],
   zelda: ["Zelda", "Princess of Hyrule", "scribe"],
-  anju: ["Anju", "cucco keeper", "jardin"],
+  anju: ["Anju", "cucco keeper", "bucheron"],
   cucco: ["Cucco Lady", "cucco breeder", "bucheron"],
   guru: ["Guru-Guru", "music box man", "marchand"],
-  c3: ["Mido", "Kokiri", "herbes"],
-  c5: ["Master Smith", "swordsmith", "forge"],
-  c6: ["Darunia", "Goron chief", "carriere"],
-  c7: ["Ruto", "Zora princess", "peche"],
+  saria: ["Saria", "Kokiri, Sage of Forest", "herbes"],
+  darunia: ["Darunia", "Goron chief", "carriere"],
+  ruto: ["Ruto", "Zora princess", "peche"],
+  malon: ["Malon", "farm girl of Lon Lon", "jardin"],
   impa: ["Impa", "Sheikah guardian", "garde"], // keeps watch over the plain terminals first
 };
 export const RACE_FR = tbl("race");
 const RACES = Object.keys(PEOPLE), CAST = "larkwater.cast";
+const BEFORE = { c3: "saria", c5: "malon", c6: "darunia", c7: "ruto" }; // sessions dealt an earlier villager keep their place
+const renamed = (m) => Object.fromEntries(Object.entries(m ?? {}).map(([a, r]) => [a, BEFORE[r] ?? r]));
 let cast = null; // address -> key, as last dealt here; the shared copy wins, since the picker changes it from another block
 
 /** Gives every terminal its own person, and keeps it while the terminal lives. Nobody appears twice until all are taken. */
 export function castAll(list) {
-  const was = { ...cast, ...shared(CAST) }, next = {}, count = {};
+  const was = renamed({ ...cast, ...shared(CAST) }), next = {}, count = {};
   // every live terminal keeps its person, even one the village has no room to show
   for (const address of new Set([...list.map((a) => a.address), ...panes().map((p) => p.terminal)])) if (PEOPLE[was[address]]) { next[address] = was[address]; count[was[address]] = (count[was[address]] ?? 0) + 1; }
   for (const { address, guard } of list) {
@@ -85,7 +87,7 @@ export function castAll(list) {
 
 /** The person picks a character for a session. Whoever already has it gets this session's one in exchange. */
 export function chooseCast(address, race) {
-  const now = { ...(shared(CAST) ?? cast) }, old = now[address]; // the shared copy only holds live sessions
+  const now = renamed(shared(CAST) ?? cast), old = now[address]; // the shared copy only holds live sessions
   if (!PEOPLE[race] || old === race) return;
   const other = Object.keys(now).find((a) => now[a] === race);
   if (other && old) now[other] = old;
@@ -110,7 +112,7 @@ export function classOf(program) {
 
 /** Who a terminal is: the person the village gave it, or a first guess until it has. */
 export function heroOf(address, program) {
-  const shell = program?.shell || program?.key === "shell", given = shared(CAST)?.[address] ?? cast?.[address];
+  const shell = program?.shell || program?.key === "shell", dealt = shared(CAST)?.[address] ?? cast?.[address], given = BEFORE[dealt] ?? dealt;
   const race = PEOPLE[given] ? given : shell ? "impa" : RACES[hash(address) % (RACES.length - 1)];
   return { race, cls: shell ? "garde" : PEOPLE[race][2], name: PEOPLE[race][0], prog: program?.name ?? "agent", sprite: "", item: "" };
 }
