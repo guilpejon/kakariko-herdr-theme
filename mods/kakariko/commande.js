@@ -46,14 +46,14 @@ function card(sel) {
 /** The whole panel, `width` wide; `minimap` is place.js's minimap element. */
 /** The « Animations » toggle: on = animated heroes, walks, activity scenes and enemies; off = still images. */
 function toggle(anim) {
-  return button("animations", [gem(anim.on ? "working" : "idle", true), txt(t("animations"), 15, P.cream, 800), txt(anim.on ? t("yes") : t("no"), 15, anim.on ? P.working : P.muted, 800)],
-    anim.toggle, { tip: anim.on ? t("animOnTip") : t("animOffTip") }).flex_1();
+  return button("animations", [txt(t("animations"), 15, P.cream, 800), txt(anim.on ? t("yes") : t("no"), 15, anim.on ? P.working : P.muted, 800)],
+    anim.toggle, { tip: anim.on ? t("animOnTip") : t("animOffTip") }).flex_1().min_w(0).px(6);
 }
 
-/** The sounds, on or off, beside it. */
+/** The sounds, on or off, beside it: each takes half the row. */
 function soundToggle() {
   const on = soundOn();
-  return button("sons", [txt("♪", 16, on ? P.working : P.muted, 800), txt(on ? t("yes") : t("no"), 15, on ? P.working : P.muted, 800)], toggleSound, { tip: on ? t("soundOnTip") : t("soundOffTip") });
+  return button("sons", [txt("♪", 16, on ? P.working : P.muted, 800), txt(t("sounds"), 15, P.cream, 800), txt(on ? t("yes") : t("no"), 15, on ? P.working : P.muted, 800)], toggleSound, { tip: on ? t("soundOnTip") : t("soundOffTip") }).flex_1().min_w(0).px(6);
 }
 
 export function commandPanel(width, minimap, sel, anim = null) {
