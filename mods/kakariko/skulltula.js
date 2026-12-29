@@ -1,7 +1,7 @@
 // The gold spider: one a night, behind something picked at random, with only its head out. Click it and it comes out whole,
 // leaps, curls up and leaves its token; it is then gone until the next night. The tokens are counted in the header.
 import { div, image } from "./zoom.js";
-import { notify, props, shared, setShared } from "herdr";
+import { notify, shared, setShared } from "herdr";
 import { frame } from "./betes.js";
 import { BETES } from "./betes-data.js";
 import { stop } from "./kit.js";
@@ -37,7 +37,7 @@ export class Skulltula {
   /** `land`: the night on show, or null while one sky turns into another. */
   things(cx, land, live) {
     const n = tonight();
-    if (!land || (!this.act && tokens().tonight && !props()?.demo)) return [];
+    if (!land || (!this.act && tokens().tonight)) return [];
     if (!this.act) this.k = lair(n, frozen(land));
     const [x, y, side, foot] = LAIRS[this.k], now = this.act ? ACTS[this.act.i][0] : "repos", up = this.act?.up;
     const move = { duration: 1700, easing: "ease-in-out" }, w = BETES.skulltula.repos.w * SIZE, h = BETES.skulltula.repos.h * SIZE;
@@ -62,7 +62,6 @@ export class Skulltula {
     if (this.act) return;
     sound("araignee");
     this.step(cx, 0);
-    if (props()?.demo) return;
     const n = tokens().n + 1;
     cx.timer.after(ACTS[0][1] + ACTS[1][1] + ACTS[2][1], () => notify({ title: "You got a gold spider token!", body: n === 1 ? "Your first one. Another spider hides every night." : `That makes ${n}.`, level: "success" }));
     setShared(STORE, { n, night });

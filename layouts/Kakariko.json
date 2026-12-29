@@ -1,13 +1,15 @@
 {
   "id": "root",
   "type": "column",
+  "title": "Kakariko",
+  "preview": "layouts/Kakariko.png",
+  "theme": "Kakariko",
+  "toast": "kakariko-toast",
   "titlebar": "none",
   "traffic_lights": [
     16,
     23
   ],
-  "theme": "Kakariko",
-  "toast": "kakariko-toast",
   "font": "JetBrains Mono",
   "ui_font": "Alegreya Sans",
   "terminal_padding": [
@@ -15,12 +17,7 @@
     8
   ],
   "terminal_opacity": 1,
-  "preview": "layouts/Kakariko.png",
   "background": "#0c120f",
-  "padding": [
-    0,
-    0
-  ],
   "resizable": false,
   "children": [
     {
@@ -29,32 +26,29 @@
       "size": {
         "px": 48
       },
-      "window_drag": true,
       "content": {
         "mod": "kakariko",
         "props": {
           "role": "fronton"
         }
-      }
+      },
+      "window_drag": true
     },
     {
       "id": "bourg",
       "type": "row",
-      "padding": [
-        6,
-        6
-      ],
+      "padding": 6,
       "gap": 6,
       "children": [
         {
           "id": "gauche",
           "type": "column",
-          "gap": 6,
           "size": {
             "px": 262
           },
           "min": 200,
           "max": 420,
+          "gap": 6,
           "children": [
             {
               "id": "tableau",
@@ -62,13 +56,13 @@
               "size": {
                 "weight": 1
               },
-              "background": "#16201a",
               "content": {
                 "mod": "kakariko",
                 "props": {
                   "role": "tableau"
                 }
-              }
+              },
+              "background": "#16271e"
             },
             {
               "id": "commande",
@@ -110,110 +104,50 @@
             {
               "id": "arene",
               "type": "column",
-              "resizable": false,
-              "children": [
-                {
-                  "id": "cadre-haut",
-                  "type": "block",
-                  "size": {
-                    "px": 8
-                  },
-                  "content": {
-                    "mod": "kakariko",
-                    "props": {
-                      "role": "rail",
-                      "side": "top"
-                    }
-                  }
-                },
-                {
-                  "id": "arene-milieu",
-                  "type": "row",
-                  "resizable": false,
-                  "children": [
-                    {
-                      "id": "cadre-gauche",
-                      "type": "block",
-                      "size": {
-                        "px": 8
-                      },
-                      "content": {
-                        "mod": "kakariko",
-                        "props": {
-                          "role": "rail",
-                          "side": "left"
-                        }
-                      }
-                    },
-                    {
-                      "id": "main",
-                      "type": "block",
-                      "padding": 6,
-                      "background": "#111915",
-                      "content": {
-                        "tab": "active",
-                        "pane": {
-                          "header": {
-                            "content": {
-                              "mod": "kakariko",
-                              "props": {
-                                "role": "pane"
-                              }
-                            },
-                            "height": 30,
-                            "position": "top",
-                            "reveal": "always"
-                          },
-                          "background": "background",
-                          "border": {
-                            "width": 2,
-                            "color": "#080d0a"
-                          },
-                          "focus": {
-                            "width": 2,
-                            "color": "#f2c25a"
-                          },
-                          "radius": 0,
-                          "gap": 6,
-                          "lone": true
-                        }
-                      }
-                    },
-                    {
-                      "id": "cadre-droite",
-                      "type": "block",
-                      "size": {
-                        "px": 8
-                      },
-                      "content": {
-                        "mod": "kakariko",
-                        "props": {
-                          "role": "rail",
-                          "side": "right"
-                        }
-                      }
-                    }
-                  ]
-                },
-                {
-                  "id": "cadre-bas",
-                  "type": "block",
-                  "size": {
-                    "px": 8
-                  },
-                  "content": {
-                    "mod": "kakariko",
-                    "props": {
-                      "role": "rail",
-                      "side": "bottom"
-                    }
-                  }
-                }
-              ],
               "size": {
                 "weight": 1
               },
-              "min": 200
+              "min": 200,
+              "border": {
+                "width": 1,
+                "color": "#9a6d22"
+              },
+              "children": [
+                {
+                  "id": "main",
+                  "type": "block",
+                  "padding": 6,
+                  "background": "#101814",
+                  "content": {
+                    "tab": "active",
+                    "pane": {
+                      "header": {
+                        "content": {
+                          "mod": "kakariko",
+                          "props": {
+                            "role": "pane"
+                          }
+                        },
+                        "height": 30,
+                        "position": "top",
+                        "reveal": "always"
+                      },
+                      "background": "background",
+                      "gap": 6,
+                      "radius": 0,
+                      "lone": true,
+                      "border": {
+                        "width": 2,
+                        "color": "#33513f"
+                      },
+                      "focus": {
+                        "width": 2,
+                        "color": "#f0be4c"
+                      }
+                    }
+                  }
+                }
+              ]
             }
           ]
         }

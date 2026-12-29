@@ -1,130 +1,131 @@
 #!/usr/bin/env python3
-"""Kakariko (Herdr layout): what each Claude Code agent is doing, for the village.
+"""Tells the Kakariko village what a Claude Code session is doing.
 
-Claude Code hook (async, never blocks). Writes ~/.local/state/kakariko/<HC_TERMINAL_ID>.json, read by
-~/.config/herdr-app/mods/kakariko/activite.js to pick the hero's scene while Herdr says "working".
-
-  act      pense (thinking) | eclaire (reading/searching) | code (editing) | commande (bash)
-           | test (running tests) | web (web search/fetch) | medite (compacting) | fini (turn over)
-  outil    last tool name          t      last event (ms)       depuis  when act started (ms)
-  coups    successful edits and commands this task (each one = a blow on the creature)
-  err      consecutive tool failures, errT the last one (ms)
-  subs     running subagents       tache  prompt counter (seeds the creature drawn for the task)
-  errTache tool failures this task (3+ = the next creature is a boss)
-  essai    last test run {ok, t} (act "test" while it runs)   commitT / pushT  last git commit / push (ms)
-
-Outside Herdr (no HC_TERMINAL_ID) it does nothing. Subagents' own tool calls are ignored.
+Claude Code runs this on its events. It keeps one small note per Herdr terminal, ~/.local/state/kakariko/<terminal>.json,
+which mods/kakariko/deeds.js reads. Times are in ms.
+  doing    think, read, edit, run, test, web, compact or over
+  at       the last event                    helpers      subagents at work
+  stumbledAt   the last tool that failed     testedAt, passed   the last test run
+  committedAt, pushedAt                      the last git commit and push
+Nothing from the session is kept but these words and times. Outside Herdr it does nothing.
 """
-import fcntl, json, os, re, sys, time
+import fcntl, json, os, re, shlex, sys, time
 
-term = os.environ.get("HC_TERMINAL_ID")
-if not term:
-    sys.exit(0)
-try:
-    ev = json.load(sys.stdin)
-except Exception:
-    sys.exit(0)
-# tell Claude Code not to wait for us (async hook response), then do the work
-print('{"async": true}', flush=True)
+FOLDER = os.path.expanduser("~/.local/state/kakariko")
+DOING = {
+    "Read": "read", "Grep": "read", "Glob": "read", "LS": "read", "LSP": "read", "NotebookRead": "read", "ToolSearch": "read",
+    "Edit": "edit", "Write": "edit", "MultiEdit": "edit", "NotebookEdit": "edit",
+    "WebSearch": "web", "WebFetch": "web", "Bash": "run",
+}
+LOOKING_UP = re.compile(r"^mcp__.*(search|fetch|docs|scrape|context7)", re.I)
+RUNNERS = {"vitest", "jest", "pytest", "rspec", "phpunit"}
+WITH_TEST = {"npm", "pnpm", "yarn", "bun", "npx", "bunx", "cargo", "go", "deno", "mix", "rails", "playwright"}
 
-DIR = os.path.expanduser("~/.local/state/kakariko")
-os.makedirs(DIR, exist_ok=True)
-path = os.path.join(DIR, f"{term}.json")
-name = ev.get("hook_event_name", "")
-tool = ev.get("tool_name") or ""
-sub = bool(ev.get("agent_id"))
-now = int(time.time() * 1000)
-cmd = str((ev.get("tool_input") or {}).get("command") or "") if tool == "Bash" else ""
-# drop heredoc bodies and quoted strings: only the commands themselves count
-cmd = re.sub(r"<<-?\s*['\"]?(\w+)['\"]?[^\n]*\n.*?\n\s*\1\b", " ", cmd, flags=re.S)
-cmd = re.sub(r"'[^']*'|\"(?:\\.|[^\"\\])*\"", "''", cmd)
-# only real commands: at the start of the command line or after ; & | ( (not inside quoted text or heredocs)
-AT = r"(?:^|[;&|(]\s*)(?:\w+=\S+\s+)*"
-TEST = re.compile(AT + r"((bun|npm|pnpm|yarn|npx|bunx)\s+(run\s+)?test|vitest|jest|pytest|playwright\s+test|cargo\s+test|go\s+test|rspec|phpunit|mix\s+test|deno\s+test)\b", re.M)
-COMMIT = re.compile(AT + r"git\s+(-C\s+\S+\s+)?commit\b", re.M)
-PUSH = re.compile(AT + r"git\s+(-C\s+\S+\s+)?push\b", re.M)
-
-READ = {"Read", "Grep", "Glob", "LS", "NotebookRead", "LSP", "ToolSearch"}
-EDIT = {"Edit", "Write", "MultiEdit", "NotebookEdit"}
-WEB = {"WebSearch", "WebFetch"}
+WRAPPERS = {("python", "-m"), ("python3", "-m"), ("bundle", "exec"), ("uv", "run"), ("poetry", "run")}
 
 
-def kind(t):
-    if t in EDIT:
-        return "code"
-    if t in READ:
-        return "eclaire"
-    if t == "Bash":
-        return "test" if TEST.search(cmd) else "commande"
-    if t in WEB or (t.startswith("mcp__") and any(k in t for k in ("search", "fetch", "scrape", "exa", "firecrawl", "context7", "docs"))):
-        return "web"
-    return None  # Agent, TodoWrite, Skill, AskUserQuestion...: keep the current scene
-
-
-if name == "SessionEnd":
+def commands(line):
+    """The commands of a shell line, each as its words. Text in quotes and here-documents is not a command."""
+    kept, end = [], None
+    for row in line.splitlines():
+        if end is not None:
+            end = None if row.strip() == end else end
+            continue
+        kept.append(row)
+        here = re.search(r"<<-?\s*[\"']?(\w+)", row)
+        end = here and here.group(1)
+    words = shlex.shlex(" ; ".join(kept), posix=True, punctuation_chars=True)
+    words.whitespace_split, words.commenters = True, ""
+    found = [[]]
     try:
-        os.remove(path)
-    except OSError:
+        for word in words:
+            if set(word) <= set(";&|()"):
+                found.append([])
+            elif found[-1] or not re.match(r"\w+=", word):  # VAR=value before the command
+                found[-1].append(word)
+    except ValueError:  # a quote left open: what came before it still counts
         pass
-    sys.exit(0)
+    return [c for c in found if c]
 
-with open(os.path.join(DIR, ".lock"), "w") as lk:
-    fcntl.flock(lk, fcntl.LOCK_EX)
-    try:
-        with open(path) as f:
-            s = json.load(f)
-    except Exception:
-        s = {}
-    s.setdefault("tache", 0)
-    s.setdefault("subs", 0)
 
-    def act(a):
-        if s.get("act") != a:
-            s["act"], s["depuis"] = a, now
+def meaning(line):
+    """Which of test, commit and push a shell line does."""
+    out = set()
+    for words in commands(line):
+        while len(words) > 2 and tuple(words[:2]) in WRAPPERS:
+            words = words[2:]
+        program, rest = os.path.basename(words[0]), words[1:]
+        if program == "git":
+            while len(rest) > 1 and rest[0] in ("-C", "-c"):
+                rest = rest[2:]
+            out |= {"commit", "push"} & set(rest[:1])
+        plain = [w for w in rest if w not in ("run", "exec")][:1]
+        if program in RUNNERS or (program in WITH_TEST and plain and (plain[0] in RUNNERS or plain[0].split(":")[0] == "test" or plain == ["playwright"] and "test" in rest)):
+            out.add("test")
+    return out
 
-    if name in ("SubagentStart",):
-        s["subs"] = s["subs"] + 1
+
+def tell(note, event, now):
+    """Changes the note for one event."""
+    name, tool = event.get("hook_event_name"), event.get("tool_name") or ""
+    if name == "SubagentStart":
+        note["helpers"] = note.get("helpers", 0) + 1
     elif name == "SubagentStop":
-        s["subs"] = max(0, s["subs"] - 1)
-    elif sub:
-        pass  # a subagent's own tools: the main hero's scene stays
-    elif name == "UserPromptSubmit":
-        s.update(tache=s["tache"] + 1, coups=0, err=0, errTache=0)
-        act("pense")
-    elif name == "PreToolUse":
-        k = kind(tool)
-        if k:
-            act(k)
-        s["outil"] = tool
-    elif name == "PostToolUse":
-        if tool in EDIT or tool == "Bash":  # every successful edit or command is a blow on the creature
-            s["coups"] = s.get("coups", 0) + 1
-        s["err"] = 0
-        if TEST.search(cmd):
-            s["essai"] = {"ok": True, "t": now}
-        if COMMIT.search(cmd):
-            s["commitT"] = now
-        if PUSH.search(cmd):
-            s["pushT"] = now
-    elif name == "PostToolUseFailure":
-        s["err"] = s.get("err", 0) + 1
-        s["errTache"] = s.get("errTache", 0) + 1
-        s["errT"] = now
-        if TEST.search(cmd):
-            s["essai"] = {"ok": False, "t": now}
+        note["helpers"] = max(0, note.get("helpers", 0) - 1)
+    if event.get("agent_id"):
+        return  # what a helper does is not what the villager does
+    if name == "UserPromptSubmit":
+        note["doing"] = "think"
     elif name == "PreCompact":
-        act("medite")
-    elif name == "SessionStart":
-        if ev.get("source") == "compact":
-            act("pense")
-        else:
-            s.update(subs=0, err=0, coups=0)
-            act("fini")
-    elif name == "Stop":
-        s["subs"] = 0
-        act("fini")
-    s["t"] = now
-    tmp = path + ".tmp"
-    with open(tmp, "w") as f:
-        json.dump(s, f)
-    os.replace(tmp, path)
+        note["doing"] = "compact"
+    elif name in ("Stop", "SessionStart"):
+        note["doing"] = "think" if event.get("source") == "compact" else "over"
+        note["helpers"] = 0
+    elif name in ("PreToolUse", "PostToolUse", "PostToolUseFailure"):
+        does = meaning(str((event.get("tool_input") or {}).get("command") or "")) if tool == "Bash" else set()
+        if name == "PreToolUse":
+            doing = "test" if "test" in does else DOING.get(tool) or ("web" if LOOKING_UP.match(tool) else None)
+            if doing:
+                note["doing"] = doing  # other tools change nothing to see
+            return
+        worked = name == "PostToolUse"
+        if not worked:
+            note["stumbledAt"] = now
+        if "test" in does:
+            note.update(testedAt=now, passed=worked)
+        if worked:
+            note.update({key: now for deed, key in (("commit", "committedAt"), ("push", "pushedAt")) if deed in does})
+
+
+def main():
+    terminal = os.environ.get("HC_TERMINAL_ID")
+    if not terminal:
+        return
+    event = json.load(sys.stdin)
+    print(json.dumps({"async": True}), flush=True)  # Claude Code goes on without waiting
+    os.makedirs(FOLDER, exist_ok=True)
+    path = os.path.join(FOLDER, terminal + ".json")
+    with open(os.path.join(FOLDER, ".lock"), "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)  # two events can come at once
+        if event.get("hook_event_name") == "SessionEnd":
+            if os.path.exists(path):
+                os.remove(path)
+            return
+        try:
+            with open(path) as f:
+                note = json.load(f)
+        except (OSError, ValueError):
+            note = {}
+        now = int(time.time() * 1000)
+        tell(note, event, now)
+        note["at"] = now
+        with open(path + ".new", "w") as f:
+            json.dump(note, f)
+        os.replace(path + ".new", path)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception:
+        pass  # never in the way of the session

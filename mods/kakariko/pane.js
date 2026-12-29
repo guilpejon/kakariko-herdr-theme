@@ -1,49 +1,39 @@
-// A pane's header: a stitched leather band between iron brackets (gold and topaz when the
-// pane has the keyboard). The hero who works in it (framed portrait, name, class, program),
-// its quest state as a gem, the folder, and embossed iron buttons: split right, split down,
-// zoom, close.
-
+// The line above each terminal: who works in it (click to change them), how it goes, where it is, and four buttons.
 import { div } from "gpui-kit";
 import { h_flex } from "gpui-base";
 import { panes, props, run } from "herdr";
-import { stop, heroOf, heroTitle, CLASSES, RACE_FR, QUEST, folder } from "./kit.js";
+import { STATUS, personOf, shortPath, stop } from "./kit.js";
+import { P, heart, iconButton, portrait, txt } from "./ui.js";
 import { pickCharacter } from "./choix.js";
-import { t } from "./i18n.js";
-import { P, bar, txt, gem, mark, portrait, iconButton } from "./ui.js";
 
-const TONE = { blocked: P.blocked, done: P.done, working: P.working, idle: P.idle };
+const TOOLS = [
+  { icon: ["right", 11, 9], tip: "Split right", go: (pane) => run("pane.split", { pane, direction: "right" }) },
+  { icon: ["down", 11, 9], tip: "Split down", go: (pane) => run("pane.split", { pane, direction: "down" }) },
+  { icon: ["zoom"], tip: "Zoom", go: (pane) => run("pane.zoom", { pane }) },
+  { icon: ["close"], tip: "Close", go: (pane) => run("pane.close", { pane }) },
+];
 
 export default class PaneHead {
-  init() {}
+  /** The person, their agent and their state; for anything else, just its title. */
+  who(p, color) {
+    if (!p.terminal || !(p.status || p.program?.shell)) return [txt(p.title || "Terminal", 16, color, 800).flex_none()];
+    const me = personOf(p.terminal, p.program);
+    const name = h_flex().id(`who-${p.pane}`).flex_none().h_full().gap(7).pr(5).items_center().rounded(3).cursor_pointer().hover((s) => s.bg("#ffffff14"))
+      .tooltip("Change character").on_mouse_down("left", stop).on_click(() => pickCharacter(p.terminal))
+      .child(portrait(me.who, 26)).child(txt(me.full, 16, color, 800));
+    const state = p.status && h_flex().flex_none().h(20).px(6).gap(4).items_center().rounded(3).bg(P.ink).child(heart(p.status, 14)).child(txt(STATUS[p.status] ?? p.status, 14, P[p.status] ?? P.idle, 800));
+    return [name, txt(me.program, 14, P.muted).flex_none(), state].filter(Boolean);
+  }
 
-  render(_cx) {
-    const me = props()?.pane;
-    const p = panes().find((x) => x.pane === me);
-    if (!p) return div().size_full().relative().children(bar("entete"));
-    const isHero = Boolean(p.terminal) && (p.status || p.program?.shell);
-    const h = isHero ? heroOf(p.terminal, p.program) : null;
-    const st = p.status;
-    const btn = (ic, cmd, tip, danger) => iconButton(`${ic}-${me}`, ic, () =>
-      run(cmd, cmd === "pane.split" ? { pane: me, direction: ic === "split-r" ? "right" : "down" } : { pane: me }), tip, danger);
-    const where = folder(p.cwd);
-    return div().id(`entete-${me}`).size_full().relative().overflow_hidden()
-      .on_click(() => run("pane.focus", { pane: me }))
-      .children(bar(p.focused ? "entete-focus" : "entete"))
-      .child(h_flex().absolute().left(16).right(16).top(0).h(28).gap(7).items_center()
-        .when(Boolean(h), (el) => el.child(h_flex().id(`qui-${me}`).flex_none().h(28).pr(4).gap(7).items_center().rounded(3).cursor_pointer()
-          .hover((s) => s.bg("#ffffff18")).tooltip(t("castTip")).on_mouse_down("left", stop).on_click(() => pickCharacter(p.terminal))
-          .child(portrait(h, 26))
-          .child(txt(heroTitle(h), 16, p.focused ? P.goldHi : P.cream, 800).flex_none())))
-        .when(!h, (el) => el.child(txt(p.title || t("scroll"), 16, p.focused ? P.goldHi : P.cream, 800).flex_none()))
-        .when(Boolean(h), (el) => el.child(txt(`· ${h.prog}`, 14, P.muted, 700).flex_none()))
-        .when(Boolean(st), (el) => el.child(h_flex().flex_none().gap(3).items_center().pl(2).pr(6).h(20).rounded(2).bg("#0e0a0ccc")
-          .child(mark(st) ?? gem(st, true))
-          .child(txt(QUEST[st].mot, 14, TONE[st] ?? P.idle, 800))))
-        .child(txt(`${p.status && p.title ? p.title + "  ·  " : ""}${where}${p.branch ? `  ⎇ ${p.branch}` : ""}`, 14, P.dim, 700).flex_1().min_w(0).truncate())
-        .child(h_flex().flex_none().gap(3)
-          .child(btn("split-r", "pane.split", t("splitR")))
-          .child(btn("split-d", "pane.split", t("splitD")))
-          .child(btn("zoom", "pane.zoom", t("zoom")))
-          .child(btn("close", "pane.close", t("close"), true))));
+  render() {
+    const id = props()?.pane, p = panes().find((x) => x.pane === id), base = h_flex().size_full().bg(P.night).border_b(2);
+    if (!p) return base.border_color(P.edgeLow);
+    const where = [p.status && p.title, shortPath(p.cwd), p.branch && `⎇ ${p.branch}`].filter(Boolean).join("  ·  ");
+    return base.id(`head-${id}`).px(8).gap(8).items_center().overflow_hidden()
+      .bg(p.focused ? P.cardHi : P.night).border_color(p.focused ? P.gold : P.edgeLow)
+      .on_click(() => run("pane.focus", { pane: id }))
+      .children(this.who(p, p.focused ? P.goldHi : P.cream))
+      .child(txt(where, 14, P.dim).flex_1().min_w(0).truncate())
+      .child(h_flex().flex_none().gap(3).children(TOOLS.map((t) => iconButton(`${t.icon[0]}-${id}`, t.icon, () => t.go(id), t.tip))));
   }
 }

@@ -46,8 +46,11 @@ if os.path.exists(path):
         mine.update(new)
         write(path, keys)
 
+claude = os.path.expanduser("~/.claude")
+hook = os.path.join(claude, "hooks", "kakariko-activity.py")
+if os.path.exists(hook):  # installed before: the village and the hook must speak the same language
+    shutil.copy(os.path.join(here, "hooks", "kakariko-activity.py"), hook)
 if option == "--with-activity":
-    claude = os.path.expanduser("~/.claude")
     os.makedirs(os.path.join(claude, "hooks"), exist_ok=True)
     shutil.copy(os.path.join(here, "hooks", "kakariko-activity.py"), os.path.join(claude, "hooks"))
     path = os.path.join(claude, "settings.json")

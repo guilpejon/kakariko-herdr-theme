@@ -1,6 +1,6 @@
 // Herdr's pop-ups under the Kakariko layout (its "toast" key). Same look as Herdr's own `toast`, which this
-// is a copy of, but an agent that finished or needs you gets no pop-up while the village shows a card for it
-// (`notices` in mods/kakariko/place.js). Everything else, and every pop-up in focus mode, still shows.
+// is a copy of (Apache License 2.0), but an agent that finished or needs you gets no pop-up while the village shows a card for it
+// (mods/kakariko/cards.js). Everything else, and every pop-up in focus mode, still shows.
 
 import { View, div, image } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";

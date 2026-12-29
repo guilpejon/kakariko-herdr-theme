@@ -1,151 +1,96 @@
-// Kakariko: the interface kit. Pixel-art pieces drawn by tools/ui.py (art/ui/),
-// composed here. Herdr has no 9-slice and no image tiling, so a frame is four corners plus
-// four long edge strips, each strip cropped (never stretched) by an overflow-hidden box: the
-// strips are uniform along their length, so they fit any size, crisp, with no seam.
+// The look of everything around the village: colours, type, frames, buttons, status hearts.
+// Lines and surfaces are drawn by Herdr itself; only the small pictures in art/ui/ are images (workshop/interface.py).
+import { Background, PathBuilder, div, image } from "gpui-kit";
+import { h_flex, v_flex } from "gpui-base";
 
-import { div, image } from "gpui-kit";
-import { h_flex } from "gpui-base";
-
-export const UIA = "mods/kakariko/art/ui";
-
-// fonts (OFL, in fonts/): Cinzel for titles, Alegreya Sans for everything you read
-export const DECO = "Cinzel Decorative";
-export const TITRE = "Cinzel";
-export const TEXTE = "Alegreya Sans";
-
-// the interface palette (same ramps as the art: warm lights, violet shadows)
 export const P = {
-  ink: "#0c140f", night: "#14221a", enamel: "#1a2c22", enamelHi: "#234031", leather: "#14221a", well: "#101b15",
-  cream: "#f4f1dc", parch: "#dfe6c8", muted: "#b3c4a4", dim: "#8fa386", faint: "#62765f",
-  gold: "#f0be4c", goldHi: "#ffe28e", goldLo: "#a87a26", bronze: "#5c7a54",
-  ink2: "#16241b", inkSoft: "#3e5a47", wax: "#b8322f",
-  working: "#7be08a", blocked: "#ff7a62", done: "#ffd257", idle: "#b7c3cf", guard: "#a8b4c4",
+  // surfaces, dark to light
+  back: "#0c120f", ink: "#0b1410", well: "#101b15", night: "#14221a", panel: "#16271e", card: "#1a2c22", cardHi: "#234031",
+  button: "#28493a", buttonHi: "#356350", edge: "#527a5e", edgeLow: "#33513f",
+  // text
+  cream: "#f4f1dc", muted: "#b3c4a4", dim: "#8fa386", faint: "#62765f",
+  gold: "#f0be4c", goldHi: "#ffe28e", goldLow: "#9a6d22",
+  // paper, for what the villagers say
+  paper: "#f0e6c6", paperInk: "#2a2418", paperSoft: "#65583c", bark: "#2c3b2b", wax: "#b02c33",
+  // states
+  working: "#7be08a", blocked: "#ff7a62", done: "#ffd257", idle: "#cfd6c4", guard: "#a8b4c4",
 };
+export const BODY = "Alegreya Sans", HEAD = "Cinzel"; // both in fonts/, SIL Open Font License
 
-const META = {
-  cadre: { C: 36, t: 16, L: 2400 }, baguette: { C: 8, t: 8, L: 2400 },
-  fin: { C: 10, t: 5, L: 2400 }, "fin-or": { C: 19, t: 8, L: 2400 }, "fin-rubis": { C: 19, t: 8, L: 2400 },
-  poutre: { C: 24, H: 48, L: 3600 }, entete: { C: 16, H: 30, L: 2400 }, "entete-focus": { C: 16, H: 30, L: 2400 },
-  bandeau: { C: 20, H: 30, L: 2400 }, rouleau: { C: 14, H: 34, L: 2400 },
-  "btn-n": { C: 8, H: 28, L: 800 }, "btn-h": { C: 8, H: 28, L: 800 }, "btn-p": { C: 8, H: 28, L: 800 },
-  "btn-or-n": { C: 8, H: 28, L: 800 }, "btn-or-h": { C: 8, H: 28, L: 800 }, "btn-or-p": { C: 8, H: 28, L: 800 },
+/** Text to read, and headings. */
+export const txt = (s, size = 16, color = P.cream, weight = 700) => div().font_family(BODY).font_weight(weight).text_size(size).text_color(color).child(`${s ?? ""}`);
+export const title = (s, size = 18, color = P.goldHi) => txt(s, size, color, 700).font_family(HEAD);
+
+/** A picture from art/ui/, at the size given. */
+export const pic = (name, w, h = w) => image(`mods/kakariko/art/ui/${name}.png`).w(w).h(h).flex_none();
+
+const cover = (el) => el.absolute().left(0).top(0).size_full();
+/** A slow fall of light from the top left, behind a panel's content. */
+export function dusk() {
+  const box = PathBuilder.fill();
+  box.move_to("0%", "0%").line_to("100%", "0%").line_to("100%", "100%").line_to("0%", "100%").close();
+  return cover(globalThis.window.paint_path(box.build(), Background.linear_gradient(160, P.cardHi, P.well)));
+}
+
+// ------------------------------------------------------------------ frames
+
+const ring = (inset, color, w = 1) => div().absolute().left(inset).right(inset).top(inset).bottom(inset).border(w).border_color(color);
+/** plain: a thin green line. gold and red: a gold line with a stone in each corner. */
+const FRAMES = {
+  plain: { lines: [[0, P.ink], [1, P.edge]] },
+  gold: { lines: [[2, P.ink], [3, P.gold], [4, P.goldLow], [5, P.ink]], stone: "corner-green-s", size: 14 },
+  red: { lines: [[2, P.ink], [3, P.blocked], [4, P.goldLow], [5, P.ink]], stone: "corner-red-s", size: 14 },
+  big: { lines: [[4, P.ink], [5, P.goldHi], [6, P.gold], [7, P.goldLow], [8, P.ink]], stone: "corner-green", size: 22 },
 };
-
-export const art = (name) => `${UIA}/${name}.png`;
-/** A pixel-art image at its logical size. */
-export const pic = (name, w, h) => image(art(name)).w(w).h(h).flex_none();
-
-const crop = (name, w, h) => image(art(name)).absolute().left(0).top(0).w(w).h(h);
-
-/** The pieces of a frame, as absolute layers for a `.relative()` box. */
-export function frame(kind) {
-  const { C, t, L } = META[kind];
-  return [
-    div().absolute().left(C).right(C).top(0).h(t).overflow_hidden().child(crop(`${kind}-t`, L, t)),
-    div().absolute().left(C).right(C).bottom(0).h(t).overflow_hidden().child(crop(`${kind}-b`, L, t)),
-    div().absolute().top(C).bottom(C).left(0).w(t).overflow_hidden().child(crop(`${kind}-l`, t, L)),
-    div().absolute().top(C).bottom(C).right(0).w(t).overflow_hidden().child(crop(`${kind}-r`, t, L)),
-    image(art(`${kind}-tl`)).absolute().left(0).top(0).size(C),
-    image(art(`${kind}-tr`)).absolute().right(0).top(0).size(C),
-    image(art(`${kind}-bl`)).absolute().left(0).bottom(0).size(C),
-    image(art(`${kind}-br`)).absolute().right(0).bottom(0).size(C),
-  ];
+/** The layers of a frame, to put last in a `.relative()` box. */
+export function frame(kind = "plain") {
+  const { lines, stone, size } = FRAMES[kind], at = (x, y) => pic(stone, size).absolute()[x](0)[y](0);
+  return [...lines.map(([inset, color]) => ring(inset, color)), ...(stone ? [at("left", "top"), at("right", "top"), at("left", "bottom"), at("right", "bottom")] : [])];
 }
-export const frameT = (kind) => META[kind].t;
+/** How far a panel's content stays from its edge. */
+export const INSET = 14;
+export const HEADING = 30;
 
-/** The layers of a horizontal bar of any width: left cap, cropped middle, right cap. */
-export function bar(kind) {
-  const { C, H, L } = META[kind];
-  return [
-    div().absolute().left(C).right(C).top(0).h(H).overflow_hidden().child(crop(`${kind}-m`, L, H)),
-    image(art(`${kind}-l`)).absolute().left(0).top(0).w(C).h(H),
-    image(art(`${kind}-r`)).absolute().right(0).top(0).w(C).h(H),
-  ];
+/** A panel's title line, with a note on its right. */
+export const heading = (text, note) => h_flex().flex_none().h(HEADING).px(12).gap(8).items_center().border_b(1).border_color(P.goldLow)
+  .child(title(text, 17).flex_1().min_w(0).truncate()).when(Boolean(note), (el) => el.child(txt(note, 14, P.muted)));
+
+/** A framed panel: its title line, then whatever `fill` adds to the column. */
+export const panel = (id, head, fill) => div().id(id).relative().bg(P.panel).child(dusk())
+  .child(fill(v_flex().absolute().left(INSET).right(INSET).top(INSET).bottom(INSET).child(head))).children(frame("big"));
+
+// ------------------------------------------------------------------ buttons
+
+const press = (_e, cx) => cx.stop_propagation(); // so a press never drags the window or the village
+const face = (el, base, light, edge) => el.cursor_pointer().rounded(3).border_1().border_color(edge).bg(base)
+  .hover((s) => s.bg(light).border_color(P.goldHi)).active((s) => s.bg(P.night)).on_mouse_down("left", press);
+
+/** content: one element or several. alert: red and gold, for someone who is waiting. */
+export function button(id, content, onClick, { tip = null, alert = false } = {}) {
+  const el = face(h_flex().id(id), alert ? "#7d1f28" : P.button, alert ? "#a52c33" : P.buttonHi, alert ? P.gold : P.edge)
+    .flex_none().h(28).px(11).gap(6).items_center().justify_center().children([content].flat()).on_click(onClick);
+  return tip ? el.tooltip(tip) : el;
 }
 
-/** One rail of the frame around the terminals (a thin layout block on each side). */
-export function rail(side) {
-  const k = "baguette", { C, t, L } = META[k];
-  if (side === "left" || side === "right") {
-    return div().size_full().relative().overflow_hidden().child(crop(`${k}-${side === "left" ? "l" : "r"}`, t, L));
-  }
-  const e = side === "top" ? "t" : "b";
-  return div().size_full().relative().overflow_hidden()
-    .child(div().absolute().left(C).right(C).top(0).h(t).overflow_hidden().child(crop(`${k}-${e}`, L, t)))
-    .child(image(art(`${k}-${e}l`)).absolute().left(0).top(0).size(C))
-    .child(image(art(`${k}-${e}r`)).absolute().right(0).top(0).size(C));
+/** The small square ones in a pane's header. */
+export const iconButton = (id, [name, w = 9, h = 9], onClick, tip) => face(div().id(id), P.button, P.buttonHi, P.edge)
+  .flex_none().w(24).h(22).flex().items_center().justify_center().tooltip(tip).child(pic(name, w, h)).on_click(onClick);
+
+// ------------------------------------------------------------------ states
+
+/** The heart of a session: green at work, red when it needs you, gold when finished, pale at rest. Red and gold beat. */
+export function heart(status, size = 18) {
+  if (!P[status] || status === "guard") return div().size(size).flex_none();
+  const beat = { blocked: [0.35, 540], done: [0.7, 1500] }[status], el = pic(`heart-${status}`, size);
+  return beat ? el.loop("opacity", { from: beat[0], to: 1, period: beat[1] }) : el;
 }
 
-/** Text in the interface's faces. */
-export const txt = (s, size = 16, color = P.cream, weight = 700) =>
-  div().font_family(TEXTE).font_weight(weight).text_size(size).text_color(color).child(String(s ?? ""));
-export const title = (s, size = 18, color = P.goldHi) =>
-  div().font_family(TITRE).font_weight(700).text_size(size).text_color(color).child(String(s ?? ""));
+const MARKS = { blocked: ["mark-need", 10 / 18], done: ["mark-done", 12 / 11] };
+/** The gold "!" or tick, `h` high, or null for the other states. */
+export const mark = (status, h = 16) => (MARKS[status] ? pic(MARKS[status][0], Math.round(h * MARKS[status][1]), h) : null);
 
-/**
- * An embossed button: iron (or the gold-and-red alert face), lit edge on hover, pushed when
- * pressed. The hover layer holds the pressed image under the lit one; pressing hides the lit one.
- */
-export function button(id, content, onClick, { face = "", w = null, h = 28, tip = null, stopDrag = true } = {}) {
-  const f = face ? `btn-${face}-` : "btn-";
-  let el = h_flex().id(id).relative().flex_none().h(h).px(12).gap(6).items_center().justify_center().cursor_pointer();
-  if (w) el = el.w(w);
-  el = el
-    .child(div().absolute().left(0).top(0).size_full().children(bar(`${f}n`)))
-    .child(div().id(`${id}-survol`).absolute().left(0).top(0).size_full().opacity(0).hover((s) => s.opacity(1))
-      .child(div().absolute().left(0).top(0).size_full().children(bar(`${f}p`)))
-      .child(div().id(`${id}-lueur`).absolute().left(0).top(0).size_full().active((s) => s.opacity(0)).children(bar(`${f}h`))))
-    .child(h_flex().relative().gap(6).items_center().children(Array.isArray(content) ? content : [content]));
-  if (stopDrag) el = el.on_mouse_down("left", (_e, cx) => cx.stop_propagation());
-  if (tip) el = el.tooltip(tip);
-  return el.on_click(onClick);
-}
+// ------------------------------------------------------------------ faces
 
-/** A square iron icon button (pane controls), 24 x 22. */
-export function iconButton(id, icon, onClick, tip, danger) {
-  return div().id(id).relative().flex_none().w(24).h(22).cursor_pointer()
-    .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
-    .tooltip(tip)
-    .child(pic("bouton-n", 24, 22).absolute().left(0).top(0))
-    .child(div().id(`${id}-survol`).absolute().left(0).top(0).size_full().opacity(0).hover((s) => s.opacity(1))
-      .child(pic("bouton-p", 24, 22).absolute().left(0).top(0))
-      .child(div().id(`${id}-lueur`).absolute().left(0).top(0).size_full().active((s) => s.opacity(0)).child(pic("bouton-h", 24, 22))))
-    .child(pic(`ic-${icon}`, 13, 11).absolute().left(danger ? 6 : 5).top(5))
-    .on_click(onClick);
-}
-
-/** A status gem (working emerald, blocked ruby, done topaz, idle moonstone); blocked flashes. */
-export function gem(st, small = false) {
-  const s = small ? 15 : 18;
-  if (!["working", "blocked", "done", "idle"].includes(st)) return div().size(s).flex_none();
-  let g = pic(`gemme-${st}${small ? "-s" : ""}`, s, s);
-  if (st === "blocked") g = g.loop("opacity", { from: 0.35, to: 1, period: 520 });
-  if (st === "done") g = g.loop("opacity", { from: 0.7, to: 1, period: 1400 });
-  return g;
-}
-
-/** The quest mark: a flashing yellow "!" (blocked) or a glowing gold "?" (done). */
-export function mark(st) {
-  if (st === "blocked") return pic("marque-quete", 9, 16).loop("opacity", { from: 0.3, to: 1, period: 520 });
-  if (st === "done") return pic("marque-rendu", 11, 16).loop("opacity", { from: 0.65, to: 1, period: 1400 });
-  return null;
-}
-
-const CLOTH = ["#7a1f2b", "#2f4a7a", "#2f6b4a", "#6b3a8a", "#8a5a1f", "#1f6b6b", "#8a2f5a", "#4a5a2f"];
-/** A district's banner: cloth in its colour, its charge in gold (26 x 40). */
-export const banner = (d, scale = 1) =>
-  pic(`banniere-${Math.max(0, CLOTH.indexOf(d.color))}-${d.charge}`, 26 * scale, 40 * scale);
-
-/** A hero's framed portrait: 22 (lists) or 26 (pane headers). */
-export const portrait = (h, size = 22) => pic(`heros/${h.race}-p${size === 26 ? 26 : 22}`, size === 26 ? 26 : 22, size === 26 ? 26 : 22);
-/** A hero full-length in a gold frame (66 x 98), for the unit card. */
-export const portraitCard = (h) => pic(`heros/${h.race}-carte`, 66, 98);
-
-/** A flat enamel well behind text: no texture, a lit lower edge and a dark upper one (inset). */
-export function well(el, { bg = P.enamel, dark = "#0a120d", lit = "#3b5644" } = {}) {
-  return el.relative().bg(bg)
-    .child(div().absolute().left(0).right(0).top(0).h(1).bg(dark))
-    .child(div().absolute().left(0).top(0).bottom(0).w(1).bg(dark))
-    .child(div().absolute().left(0).right(0).bottom(0).h(1).bg(lit))
-    .child(div().absolute().right(0).top(0).bottom(0).w(1).bg(lit));
-}
+/** Someone's face in a small frame (22 in lists, 26 in headers), and the whole person in a tall one. */
+export const portrait = (who, size = 22) => pic(`heros/${who}-p${size}`, size);
+export const portraitCard = (who) => pic(`heros/${who}-carte`, 66, 98);

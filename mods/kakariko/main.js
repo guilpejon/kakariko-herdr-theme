@@ -1,43 +1,26 @@
-// Kakariko: a pixel-art fantasy village square for Herdr. One mod, several roles (props.role):
-//   fronton  the top beam: crest, district and quest, alerts, canonical hour, clock
-//   tableau  the left column: districts (spaces) as pennants, the quest board (tabs)
-//   place    the bottom strip: the village square, heroes, fountains, notices
-//   pane     a pane's header: a stitched leather band with the hero working in it
-//   commande the command panel as its own block (immersive layout: under the board, beside the terminal)
-//   choix    the character picker, a popup (choix.js)
-//   cieux    the sky picker, a popup (cieux.js)
-//   rail     one side of the carved frame around the terminals (props.side: top, bottom, left, right)
-
+// Kakariko: one mod, drawn in several places. Each block of the layout, and each popup, says which part it is (props.role).
 import { View, div } from "gpui-kit";
 import { props } from "herdr";
-import Fronton from "./fronton.js";
-import Tableau from "./tableau.js";
+import Header from "./header.js";
+import Projects from "./projects.js";
 import Place from "./place.js";
 import PaneHead from "./pane.js";
-import { Commande } from "./commande.js";
+import { Panel } from "./panel.js";
 import { Choix } from "./choix.js";
 import { Cieux } from "./cieux.js";
-import { rail } from "./ui.js";
 
-class Rail {
-  init(pr) { this.side = pr.side ?? "top"; }
-  render() { return rail(this.side); }
-}
-
-const ROLES = { fronton: Fronton, tableau: Tableau, place: Place, pane: PaneHead, rail: Rail, commande: Commande, choix: Choix, cieux: Cieux };
+const PARTS = { fronton: Header, tableau: Projects, place: Place, pane: PaneHead, commande: Panel, choix: Choix, cieux: Cieux };
 
 export default class Kakariko extends View {
-  init(p, cx) {
-    const pr = props() ?? p ?? {};
-    const R = ROLES[pr.role] ?? (pr.pane ? PaneHead : null);
-    this.role = R ? new R() : null;
-    this.role?.init?.(pr, cx);
-    // No role (herdr-app check): every role at once, so the check covers them all.
-    if (!this.role) this.all = Object.values(ROLES).map((K) => { const r = new K(); r.init?.(pr, cx); return r; });
+  init(_p, cx) {
+    // `herdr-app check` names no part: it gets all of them, so it looks at everything
+    const Part = PARTS[props()?.role];
+    this.parts = (Part ? [Part] : Object.values(PARTS)).map((Each) => new Each());
+    for (const part of this.parts) part.init?.(props() ?? {}, cx);
   }
 
   render(cx) {
-    if (!this.role) return div().flex().flex_col().size_full().children(this.all.map((r) => div().h(240).child(r.render(cx))));
-    return this.role.render(cx);
+    const [first, ...rest] = this.parts;
+    return rest.length ? div().size_full().children(this.parts.map((part) => div().h(240).child(part.render(cx)))) : first.render(cx);
   }
 }

@@ -1,15 +1,14 @@
 // The sky picker: automatic (the real time and weather) or any one sky, in one popup. A picked sky stays until
 // automatic is chosen again, here or with the button in the header.
-import { div, image } from "gpui-kit";
+import { image } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { closeOverlay, openOverlay, props } from "herdr";
 import { LANDS, chooseSky, iconOf, pickedSky, skyReport } from "./ciel.js";
-import { gradient } from "./kit.js";
-import { P, bar, frame, frameT, pic, title, txt } from "./ui.js";
+import { HEADING, INSET, P, frame, heading, panel, pic, txt } from "./ui.js";
 
-const COLS = 4, CELL = { w: 150, h: 84 }, AUTO = 62, GAP = 6, PAD = 8, T = frameT("cadre");
+const COLS = 4, CELL = { w: 150, h: 84 }, AUTO = 62, GAP = 6, PAD = 8, T = INSET;
 const ROWS = Math.ceil(Object.keys(LANDS).length / COLS);
-const W = COLS * CELL.w + (COLS - 1) * GAP + 2 * (PAD + T), H = 30 + AUTO + ROWS * (CELL.h + GAP) + 2 * (PAD + T);
+const W = COLS * CELL.w + (COLS - 1) * GAP + 2 * (PAD + T), H = HEADING + AUTO + ROWS * (CELL.h + GAP) + 2 * (PAD + T);
 
 /** Opens the picker at the pointer. */
 export const pickSky = () => openOverlay({ mod: "kakariko", props: { role: "cieux" }, kind: "popup", frame: "none", width: W, height: H });
@@ -19,10 +18,10 @@ export class Cieux {
     const { overlay } = props() ?? {}, picked = pickedSky(), real = skyReport();
     const tile = (id, sky, el) => {
       const on = sky === picked;
-      return el.id(id).relative().flex_none().cursor_pointer().bg(on ? P.enamelHi : P.night).hover((s) => s.bg(P.enamelHi))
+      return el.id(id).relative().flex_none().cursor_pointer().bg(on ? P.cardHi : P.night).hover((s) => s.bg(P.cardHi))
         .on_click(() => { chooseSky(sky); if (overlay) closeOverlay(overlay); });
     };
-    const edge = (sky) => frame(sky === picked ? "fin-or" : "fin");
+    const edge = (sky) => frame(sky === picked ? "gold" : "plain");
     const auto = tile("ciel-auto", null, h_flex()).w(COLS * CELL.w + (COLS - 1) * GAP).h(AUTO).px(14).gap(12).items_center()
       .child(pic(`ic-${real.icon}`, 28, 28))
       .child(v_flex().flex_1().min_w(0)
@@ -35,12 +34,6 @@ export class Cieux {
       .child(h_flex().gap(5).items_center().child(pic(`ic-${iconOf(sky)}`, 16, 16))
         .child(txt(look.name, 14, sky === picked ? P.goldHi : P.cream, 800).whitespace_nowrap()))
       .children(edge(sky));
-    return div().id("cieux").w(W).h(H).relative().bg(P.leather)
-      .child(gradient("#20372b", "#101b15", 165))
-      .child(v_flex().absolute().left(T).right(T).top(T).bottom(T)
-        .child(div().relative().flex_none().h(30).children(bar("bandeau"))
-          .child(h_flex().absolute().left(24).right(24).top(0).bottom(0).items_center().child(title("The sky over the village", 16, P.goldHi))))
-        .child(h_flex().flex_wrap().gap(GAP).p(PAD).child(auto).children(Object.entries(LANDS).map(cell))))
-      .children(frame("cadre"));
+    return panel("cieux", heading("The sky over the village"), (column) => column.child(h_flex().flex_wrap().gap(GAP).p(PAD).child(auto).children(Object.entries(LANDS).map(cell)))).w(W).h(H);
   }
 }

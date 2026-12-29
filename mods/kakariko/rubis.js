@@ -1,6 +1,6 @@
 // The rupees in the grass. Click one and it goes into the bag, counted in the header; it grows back later, somewhere else.
 import { div, image } from "./zoom.js";
-import { shared, setShared, props } from "herdr";
+import { shared, setShared } from "herdr";
 import { frame } from "./betes.js";
 import { glint } from "./bestioles.js";
 import { RUBIS } from "./bestioles-data.js";
@@ -52,12 +52,10 @@ export class Rubis {
     const fly = { at: b.at[i], on: false };
     this.up.set(i, fly);
     sound(`rubis-${KINDS[i].c}`);
-    if (!props()?.demo) {
-      const free = PATCHES.map((_, k) => k).filter((k) => !b.at.includes(k)), at = [...b.at], back = [...b.back];
-      at[i] = free[Math.floor(Math.random() * free.length)];
-      back[i] = now + from + Math.random() * (to - from);
-      setShared(STORE, { n: b.n + KINDS[i].worth, at, back });
-    }
+    const free = PATCHES.map((_, k) => k).filter((k) => !b.at.includes(k)), at = [...b.at], back = [...b.back];
+    at[i] = free[Math.floor(Math.random() * free.length)];
+    back[i] = now + from + Math.random() * (to - from);
+    setShared(STORE, { n: b.n + KINDS[i].worth, at, back });
     cx.timer.after(40, (cx) => { fly.on = true; cx.notify(); }); // drawn first, then it rises
     cx.timer.after(40 + RISE, (cx) => { this.up.delete(i); cx.notify(); });
     cx.notify();

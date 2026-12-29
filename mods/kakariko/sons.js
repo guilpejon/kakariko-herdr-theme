@@ -1,6 +1,6 @@
 // The village's sounds: the MP3s in sons/, all synthesized for this theme (workshop/sons.py). To change one, replace its file.
-// Silent when the ♪ button under the map is off, when Herdr's own sounds are off, and in the demo.
-import { playSound, props, setShared, settings, shared } from "herdr";
+// Silent when the ♪ button under the map is off, and when Herdr's own sounds are off.
+import { playSound, setShared, settings, shared } from "herdr";
 const STORE = "kakariko.sound";
 /** How many versions a sound has (name-0, name-1…); the others have one file, without a number. */
 const TAKES = { link: 2, zelda: 2, malon: 2, saria: 2, darunia: 2, ruto: 2, anju: 2, cucco: 2, guru: 2, impa: 2, mouton: 2, poule: 2, poussin: 1, cheval: 2, chat: 2, chien: 2, renard: 1 };
@@ -13,7 +13,7 @@ export const toggleSound = () => { const on = !soundOn(); setShared(STORE, on); 
 
 export function sound(name, force = false) {
   try {
-    if (props()?.demo || (!force && !soundOn()) || settings()?.sounds?.enabled === false) return;
+    if ((!force && !soundOn()) || settings()?.sounds?.enabled === false) return;
     const n = TAKES[name];
     if (n) last[name] = ((last[name] ?? Math.floor(Math.random() * n)) + 1) % n;
     playSound(`mods/kakariko/sons/${name}${n ? `-${last[name]}` : ""}.mp3`);

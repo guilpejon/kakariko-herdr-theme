@@ -1,10 +1,11 @@
 Kakariko, a village theme for Herdr.
 
-Based on World of Codecraft by Kevin Pardo (https://github.com/kevinpardo/world-of-codecraft), under the MIT License.
-Parts of the code, the layout and theme files, the Claude Code hook, and interface art (banners, crests, status gems,
-icons, rings, the jumping fish) come from it. Its license is in LICENSE-world-of-codecraft.txt.
+Code, layout, colors and interface art (frames, buttons, hearts, marks, icons, crest, rings, fish): made for this theme.
+It began as a version of World of Codecraft by Kevin Pardo (https://github.com/kevinpardo/world-of-codecraft, MIT License)
+and was rewritten since. His license stays here, in LICENSE-world-of-codecraft.txt, for the ideas and any trace that remain.
+The pop-ups (mods/kakariko-toast) are Herdr's own, slightly changed (Apache License 2.0).
 
 Land, buildings, characters, animals, skies, fire, smoke, water, rain and snow: from image sheets supplied by the owner.
-Fonts: Alegreya Sans, Cinzel, Jacquard 24 and Jersey 15, under the SIL Open Font License (see fonts/).
+Fonts: Alegreya Sans and Cinzel, under the SIL Open Font License (see fonts/).
 Sounds: synthesized for this theme; nothing is sampled from any game.
 Weather by Open-Meteo.com (CC BY 4.0). Approximate position by ipwho.is.
