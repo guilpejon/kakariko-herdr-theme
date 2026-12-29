@@ -2,6 +2,7 @@
 // back and forth), so each is one animated picture; with animations off, its first frame.
 import { image } from "gpui-kit";
 import { div } from "./zoom.js";
+import { frozen } from "./eau.js";
 const DIR = "mods/larkwater/art/monde";
 const pic = (name, land, live) => `${DIR}/${name}-${land}.${live ? "webp" : "png"}`;
 // chimney mouths, day and night, and the height of the smoke
@@ -16,4 +17,10 @@ export function smokes(land, night, live) {
     return show(`fumee-${i}`, "fumee", land, live, x - (w * 72) / 352, y - c.h, w, c.h);
   });
 }
-export const waterfall = (land, live) => ({ z: 280, el: show("cascade", "cascade", land, live, 752, 108, 112, 184) });
+export const waterfall = (land, live) => ({ z: 280, el: show("cascade", "cascade", land, live && !frozen(land), 752, 108, 112, 184) });
+/** The plaza fountain's water, over the painted one, in front of whoever stands behind it (workshop/fontaine.py).
+ *  With animations off, the painted water shows. The snowy fountain has its own shape, and is frozen. */
+export const fountain = (land, live) => {
+  const [x, y, w, h] = frozen(land) ? [1994, 792, 128, 79] : [1973, 778, 175, 110];
+  return { z: 932.5, el: live || frozen(land) ? show("fontaine", "fontaine", land, true, x, y, w, h) : div() };
+};

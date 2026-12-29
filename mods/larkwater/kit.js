@@ -50,7 +50,7 @@ export function folder(cwd) {
 // ------------------------------------------------------------------ heroes
 
 /** Everyone who can live here: who they are, and where they work (see lieux.js). The key is the art folder. */
-const PEOPLE = {
+export const PEOPLE = {
   link: ["Link", "Hero of Time", "garde"],
   zelda: ["Zelda", "Princess of Hyrule", "scribe"],
   anju: ["Anju", "cucco keeper", "jardin"],
@@ -64,12 +64,13 @@ const PEOPLE = {
 };
 export const RACE_FR = tbl("race");
 const RACES = Object.keys(PEOPLE), CAST = "larkwater.cast";
-let cast = null; // address -> key
+let cast = null; // address -> key, as last dealt here; the shared copy wins, since the picker changes it from another block
 
 /** Gives every terminal its own person, and keeps it while the terminal lives. Nobody appears twice until all are taken. */
 export function castAll(list) {
-  const was = cast ?? shared(CAST) ?? {}, next = {}, count = {};
-  for (const { address } of list) if (PEOPLE[was[address]]) { next[address] = was[address]; count[was[address]] = (count[was[address]] ?? 0) + 1; }
+  const was = { ...cast, ...shared(CAST) }, next = {}, count = {};
+  // every live terminal keeps its person, even one the village has no room to show
+  for (const address of new Set([...list.map((a) => a.address), ...panes().map((p) => p.terminal)])) if (PEOPLE[was[address]]) { next[address] = was[address]; count[was[address]] = (count[was[address]] ?? 0) + 1; }
   for (const { address, guard } of list) {
     if (next[address]) continue;
     const h = hash(address) % (RACES.length - 1), agents = RACES.slice(0, -1), turn = [...agents.slice(h), ...agents.slice(0, h)];
@@ -80,6 +81,17 @@ export function castAll(list) {
   cast = next;
   const now = shared(CAST) ?? {}, keys = Object.keys(next);
   if (keys.length !== Object.keys(now).length || keys.some((a) => now[a] !== next[a])) setShared(CAST, next);
+}
+
+/** The person picks a character for a session. Whoever already has it gets this session's one in exchange. */
+export function chooseCast(address, race) {
+  const now = { ...(shared(CAST) ?? cast) }, old = now[address]; // the shared copy only holds live sessions
+  if (!PEOPLE[race] || old === race) return;
+  const other = Object.keys(now).find((a) => now[a] === race);
+  if (other && old) now[other] = old;
+  now[address] = race;
+  cast = now;
+  setShared(CAST, now);
 }
 const JOB_NAMES = { bucheron: "rancher", marchand: "merchant", jardin: "gardener", herbes: "herbalist", scribe: "scribe", forge: "smith", carriere: "quarrier", peche: "fisher", garde: "guard" };
 
@@ -98,7 +110,7 @@ export function classOf(program) {
 
 /** Who a terminal is: the person the village gave it, or a first guess until it has. */
 export function heroOf(address, program) {
-  const shell = program?.shell || program?.key === "shell", given = (cast ?? shared(CAST) ?? {})[address];
+  const shell = program?.shell || program?.key === "shell", given = shared(CAST)?.[address] ?? cast?.[address];
   const race = PEOPLE[given] ? given : shell ? "impa" : RACES[hash(address) % (RACES.length - 1)];
   return { race, cls: shell ? "garde" : PEOPLE[race][2], name: PEOPLE[race][0], prog: program?.name ?? "agent", sprite: "", item: "" };
 }

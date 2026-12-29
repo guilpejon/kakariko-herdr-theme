@@ -8,6 +8,7 @@ import { h_flex, v_flex } from "gpui-base";
 import { run } from "herdr";
 import { CLASSES, RACE_FR, QUEST, heroDesc } from "./kit.js";
 import { gradient } from "./kit.js";
+import { pickCharacter } from "./choix.js";
 import { t } from "./i18n.js";
 import { P, frame, frameT, bar, pic, txt, title, button, gem, mark, portraitCard, well } from "./ui.js";
 
@@ -30,7 +31,7 @@ function card(sel) {
   const st = a.status;
   const word = QUEST[st]?.mot ?? t("onGuard");
   return h_flex().flex_1().min_h(0).gap(8).px(2).pt(8).items_start()
-    .child(portraitCard(h))
+    .child(div().id("qui").flex_none().cursor_pointer().hover((s) => s.opacity(0.85)).tooltip(t("castTip")).on_click(() => pickCharacter(a.address)).child(portraitCard(h)))
     .child(v_flex().flex_1().min_w(0).gap(3)
       .child(title(h.name, 19, P.goldHi).truncate())
       .child(txt(heroDesc(h), 15, P.cream, 700).truncate())

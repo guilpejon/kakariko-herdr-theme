@@ -6,7 +6,8 @@
 import { div } from "gpui-kit";
 import { h_flex } from "gpui-base";
 import { panes, props, run } from "herdr";
-import { heroOf, heroTitle, CLASSES, RACE_FR, QUEST, folder } from "./kit.js";
+import { stop, heroOf, heroTitle, CLASSES, RACE_FR, QUEST, folder } from "./kit.js";
+import { pickCharacter } from "./choix.js";
 import { t } from "./i18n.js";
 import { P, bar, txt, gem, mark, portrait, iconButton } from "./ui.js";
 
@@ -29,8 +30,11 @@ export default class PaneHead {
       .on_click(() => run("pane.focus", { pane: me }))
       .children(bar(p.focused ? "entete-focus" : "entete"))
       .child(h_flex().absolute().left(16).right(16).top(0).h(28).gap(7).items_center()
-        .when(Boolean(h), (el) => el.child(portrait(h, 26)))
-        .child(txt(h ? heroTitle(h) : p.title || t("scroll"), 16, p.focused ? P.goldHi : P.cream, 800).flex_none())
+        .when(Boolean(h), (el) => el.child(h_flex().id(`qui-${me}`).flex_none().h(28).pr(4).gap(7).items_center().rounded(3).cursor_pointer()
+          .hover((s) => s.bg("#ffffff18")).tooltip(t("castTip")).on_mouse_down("left", stop).on_click(() => pickCharacter(p.terminal))
+          .child(portrait(h, 26))
+          .child(txt(heroTitle(h), 16, p.focused ? P.goldHi : P.cream, 800).flex_none())))
+        .when(!h, (el) => el.child(txt(p.title || t("scroll"), 16, p.focused ? P.goldHi : P.cream, 800).flex_none()))
         .when(Boolean(h), (el) => el.child(txt(`· ${h.prog}`, 14, P.muted, 700).flex_none()))
         .when(Boolean(st), (el) => el.child(h_flex().flex_none().gap(3).items_center().pl(2).pr(6).h(20).rounded(2).bg("#0e0a0ccc")
           .child(mark(st) ?? gem(st, true))

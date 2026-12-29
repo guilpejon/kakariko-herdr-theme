@@ -23,6 +23,8 @@ To update, run `git pull && ./install.sh`. The version it replaces is kept in `b
 
 Each session is one person, who stays the same until it closes. Nobody appears twice until all ten are taken.
 
+To give a session someone else, click the name at the top of its terminal or the big portrait under the map, or right-click the villager. If that person already has a session, the two trade places.
+
 | Who | Works at |
 | --- | --- |
 | Link, with Navi | Watchtower |
