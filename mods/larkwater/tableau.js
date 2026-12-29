@@ -13,6 +13,7 @@ import { district, clip, heroOf } from "./kit.js";
 import { gradient } from "./kit.js";
 import { t } from "./i18n.js";
 import { DEMO_SPACES, DEMO_AGENTS } from "./demo.js";
+import { startAgent } from "./portes.js";
 import { P, TITRE, frame, frameT, bar, pic, txt, title, button, gem, mark, banner, portrait, well } from "./ui.js";
 
 const ORDER = ["blocked", "done", "working", "idle"];
@@ -75,7 +76,7 @@ export default class Tableau {
         .child(div().absolute().left(0).top(0).size(36).flex().items_center().justify_center().child(txt(d.num, 16, P.goldHi, 800))))
       .child(v_flex().flex_1().min_w(0).gap(0)
         .child(txt(d.nom, 18, sp.active ? P.goldHi : P.cream, 800).truncate())
-        .child(txt(`${heroes.length} Claude · ${t("sessions", sessions)}`, 14, P.muted, 700).truncate()));
+        .child(txt(`${heroes.length} ${heroes.length === 1 ? "agent" : "agents"} · ${t("sessions", sessions)}`, 14, P.muted, 700).truncate()));
 
     let inner = v_flex().relative().gap(2).p(10).child(head);
     if (counts.length) inner = inner.child(h_flex().flex_wrap().gap(4).px(2).pb(3).children(counts.map(([st, n]) => this.chip(st, n))));
@@ -104,8 +105,10 @@ export default class Tableau {
           .children(list.map((sp) => this.district(sp, all)))
           .child(h_flex().mx(2).mt(10).gap(6)
             .child(add("nouveau-claude", "Claude", "New Claude session in this project", () => run("tab.new", { argv: ["claude"] })))
-            .child(add("nouveau-terminal", "Terminal", "New terminal in this project (cmd-t)", () => run("tab.new", {}))))
-          .child(h_flex().mx(2).mt(6).child(add("nouveau-projet", "Project", "New project (cmd-n)", () => run("space.new", {}))))))
+            .child(add("nouveau-codex", "Codex", "New Codex session in this project", (_e, cx) => cx.spawn(() => startAgent("codex")))))
+          .child(h_flex().mx(2).mt(6).gap(6)
+            .child(add("nouveau-terminal", "Terminal", "New terminal in this project (cmd-t)", () => run("tab.new", {})))
+            .child(add("nouveau-projet", "Project", "New project (cmd-n)", () => run("space.new", {}))))))
       .children(frame("cadre"));
   }
 }

@@ -69,7 +69,7 @@ const S = {
     questTab: (name) => `Tab: ${name}`,
     hourTip: (hour, night) => `${hour} (canonical hour) · ${night ? "night" : "day"}`,
     heroesAtWork: "working",
-    heroesTip: (busy, all) => `${busy} of ${all} Claude sessions working`,
+    heroesTip: (busy, all) => `${busy} of ${all} agents working`,
     untilFair: "until the fair",
     fairTip: "The fair: the weekly reset of the Claude quotas",
     immersion: "Immersion", workshop: "Workshop", focus: "Focus",
@@ -106,8 +106,6 @@ const S = {
     campfire: "Fountain",
     gate: "Gate",
     crier: "Town Crier",
-    recruit: { tour: "a wayfarer (Claude)", atelier: "a smith (Codex)", caserne: "a guard (terminal)" },
-    recruitTip: (name, what) => `${name}\nDouble-click: recruit ${what}`,
     mapTip: "Village map (click: move the view there)",
     // chronicle
     arrives: (title, prog) => `${title} (${prog}) arrives in the village`,
@@ -187,8 +185,6 @@ const S = {
     campfire: "Fontaine",
     gate: "Porte",
     crier: "Crieur",
-    recruit: { tour: "un mage (Claude)", atelier: "un artificier (Codex)", caserne: "un soldat (terminal)" },
-    recruitTip: (name, what) => `${name}\nDouble-clic : recruter ${what}`,
     mapTip: "Carte du village — clic : y déplacer la vue",
     arrives: (title, prog) => `${title} (${prog}) arrive au village`,
     leaves: (title) => `${title} quitte Larkwater`,
@@ -210,5 +206,5 @@ export function t(key, ...args) {
   return typeof v === "function" ? v(...args) : v;
 }
 
-/** A live view of a table (race, cls, quest, board, building, recruit): `tbl("race").elfe`. */
+/** A live view of a table (race, cls, quest, board, building): `tbl("race").elfe`. */
 export const tbl = (key) => new Proxy({}, { get: (_o, k) => (S[lang()][key] ?? S.en[key])?.[k] });

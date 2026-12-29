@@ -19,10 +19,31 @@ To update, run `git pull && ./install.sh`. The version it replaces is kept in `b
 
 `./install.sh --with-activity` also shows what each Claude Code session is doing (reading, editing, testing). It adds hooks to `~/.claude/settings.json` and keeps a copy of the old file next to it.
 
+## The buildings
+
+Click a building and it bounces. Double-click it and it opens:
+
+| Building | Double-click |
+| --- | --- |
+| Moot Hall | New Claude session |
+| Cinderbed Forge | New Codex session |
+| Violet Vial | New Grok session |
+| Hall of Echoes | New Gemini session |
+| Shrine of First Light | New OpenCode session |
+| Bramble Watch | New terminal |
+| Southfield Farm | New project |
+| Fernhollow Ranch | Open a folder as a project |
+| Market | Every Herdr command |
+| Lakeside Hut | Go to the next session |
+| Old Windmill | Preview the next sky |
+| Cottages | Just bounce |
+
+If an agent isn't installed, a note says how to get it. On a Mac, the forge can also use the Codex that comes with the ChatGPT app. To change what a building does, edit `DOORS` in `mods/larkwater/portes.js`.
+
 ## The sky
 
 - **Dawn, day, sunset, night** follow the real sunrise and sunset where you are.
-- **Rain** falls when it is raining where you are. At night, it falls on the night village.
+- **Rain** falls when it is raining where you are. At night the village gets its own rainy look, with puddles and lit windows.
 - **Snow** comes when the temperature is within the coldest 5% of hours of the past year where you are, and never above 18 °C, so warm cities get a winter too. Real snowfall counts as well.
 - The button at the top right of the village shows the temperature. Click it to preview each sky; the real one comes back after three minutes.
 

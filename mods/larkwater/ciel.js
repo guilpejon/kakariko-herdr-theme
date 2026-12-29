@@ -9,13 +9,14 @@ const MIN = 60e3, HOUR = 60 * MIN, DAY = 24 * HOUR;
 const COLD_SHARE = 0.05; // "cold enough for snow" = the coldest 5 % of the last year's hours…
 const COLD_MAX = 18; // …but never above this, however warm the place
 
-/** Every look the land has. geo: which set of painted places it follows (only the clear night differs). */
+/** Every look the land has. geo: which set of painted places it follows (only the green nights differ). */
 export const LANDS = {
   aube: { name: "Dawn", glow: 0.5, back: "#4a5c3e", sails: [0.9, 0.74, 0.74] },
   jour: { name: "Day", glow: 0, back: "#6ca238" },
   soir: { name: "Sunset", glow: 0.6, back: "#5e5a22", sails: [0.96, 0.74, 0.58] },
   nuit: { name: "Night", glow: 1, back: "#354f53", night: true, geo: "nuit" },
   pluie: { name: "Rain", glow: 0.35, back: "#2f6a34", sails: [0.7, 0.74, 0.78], fx: "pluie" },
+  "pluie-nuit": { name: "Rainy night", glow: 1, back: "#24474a", night: true, geo: "nuit", fx: "pluie" },
   neige: { name: "Snow", glow: 0, back: "#dfe9fb", fx: "neige" },
   "neige-nuit": { name: "Snowy night", glow: 1, back: "#3c4f8c", night: true, fx: "neige" },
 };
@@ -83,7 +84,7 @@ export function skyNow(d, forced = null) {
     snow = wasCold || snowing(M.code);
     rain = raining(M.code);
   }
-  const land = snow ? (phase === "nuit" ? "neige-nuit" : "neige") : rain && phase !== "nuit" ? "pluie" : phase;
+  const land = snow ? (phase === "nuit" ? "neige-nuit" : "neige") : rain ? (phase === "nuit" ? "pluie-nuit" : "pluie") : phase;
   return { land, fx: snow ? "neige" : rain ? "pluie" : null, phase: phase === "soir" ? "crepuscule" : phase };
 }
 

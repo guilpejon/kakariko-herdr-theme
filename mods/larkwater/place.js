@@ -31,6 +31,9 @@ import { DEMO_LOG } from "./demo.js";
 import { commandPanel, MINI_INSET, MINI_H } from "./commande.js";
 import { LANDS, landShown, skyNow, tellSky, watchSky, weather } from "./ciel.js";
 import { falling } from "./temps.js";
+import { DOORS, HOP } from "./portes.js";
+import { cutout } from "./batiments-data.js";
+import { image as rawImage } from "gpui-kit";
 
 const ART = "mods/larkwater/art";
 const MONDE = `${ART}/monde`;
@@ -42,10 +45,6 @@ const ONLY_SELECTED = false; // if CPU is too high: frame-animate only the selec
 
 // Where each class works.
 const WORK = Object.fromEntries(Object.keys(PLACES).map((k) => [k, k]));
-const RECRUIT = {
-  hall: { argv: ["claude"], what: "a Claude session" },
-  tower: { argv: null, what: "a terminal" },
-};
 const RACE_EN = Object.fromEntries(Array.from({ length: 8 }, (_, i) => [`c${i}`, `c${i}`]));
 const CLS_EN = { mage: "mage", artificier: "artificer", guerrier: "warrior", pretre: "priest", rodeur: "ranger", voleur: "rogue" };
 const RACE_FR = Object.fromEntries(Object.entries(RACE_EN).map(([f, e]) => [e, f]));
@@ -293,13 +292,39 @@ export default class Place {
     });
   }
 
-  hitboxes() {
-    return Object.entries(BUILDINGS).map(([k, b]) => {
-      const r = RECRUIT[k];
-      let el = div().id(`bat-${k}`).absolute().left(b.box[0]).top(b.box[1]).w(b.box[2]).h(b.box[3])
-        .tooltip(r ? tr("recruitTip", b.nom, r.what) : b.nom);
-      if (r) el = el.on_click((e) => { if (e.click_count === 2) run("tab.new", r.argv ? { argv: r.argv } : {}); });
-      return el;
+  hitboxes(live) {
+    return Object.entries(BUILDINGS).map(([k, b]) => div().id(`bat-${k}`).absolute().left(b.box[0]).top(b.box[1]).w(b.box[2]).h(b.box[3])
+      .cursor_pointer().tooltip(DOORS[k] ? `${b.nom}\nDouble-click: ${DOORS[k].what}` : b.nom)
+      .on_hover((over, cx) => { if (over) this.near = k; else if (this.near === k) this.near = null; else return; cx.notify(); })
+      .on_click((e, cx) => {
+        if (Date.now() - (this.movedAt ?? 0) < 250) return; // the end of a drag, not a click
+        if (e.click_count === 2) this.open(k, cx);
+        else if (e.click_count === 1 && live) this.bounce(k, cx);
+      }));
+  }
+
+  open(k, cx) {
+    const d = DOORS[k];
+    if (d?.sky) this.nextSky(cx);
+    else if (d) cx.spawn(async () => { try { await d.go(); } catch (e) { console.log(`larkwater: ${k}: ${e?.message ?? e}`); } });
+  }
+
+  bounce(k, cx, i = 0) {
+    if (i === 0) this.hopTimer?.cancel?.();
+    this.hop = i < HOP.length ? { k, i } : null;
+    if (this.hop) this.hopTimer = cx.timer.after(HOP[i][2], (cx) => this.bounce(k, cx, i + 1));
+    cx.notify();
+  }
+
+  /** The bouncing building, over its painted self. The one under the pointer is already there, unseen, so its picture is ready. */
+  hops(land) {
+    if (this.fade) return [];
+    return [...new Set([this.near, this.hop?.k])].filter(Boolean).map((k) => {
+      const [x, y, w, h] = cutout(k, land), on = this.hop?.k === k, [sx, sy, ms] = on ? HOP[this.hop.i] : [1, 1, 1];
+      const move = { duration: ms, easing: "ease-in-out" };
+      let el = div().id(`saut-${k}-${land}`).absolute().left(x - (w * (sx - 1)) / 2).top(y - h * (sy - 1)).w(w * sx).h(h * sy).opacity(on ? 1 : 0.01);
+      for (const p of ["left", "top", "width", "height"]) el = el.transition(p, move);
+      return el.child(rawImage(`${MONDE}/bat-${k}-${land}.webp`).size_full());
     });
   }
 
@@ -522,8 +547,9 @@ export default class Place {
       .children(this.tiles(this.land))
       .when(Boolean(this.fade), (el) => el.child(div().id(`fondu-${this.fade.to}`).absolute().left(0).top(0).w(WORLD.w).h(WORLD.h)
         .opacity(this.fade.on ? 1 : 0.01).transition("opacity", { duration: 2400, easing: "ease-in-out" }).children(this.tiles(this.fade.to))))
+      .children(this.hops(land))
       .children(this.glows(nightK))
-      .children(this.hitboxes())
+      .children(this.hitboxes(this.live))
       .children(things.map((th) => th.el))
       .children(smokes(land, geo, this.live && !hidden))
       .children(falling(sk.fx, this.live && !hidden));
@@ -559,6 +585,7 @@ export default class Place {
           if (Math.abs(x - this.cam(vw)) < 1 && Math.abs(y - this.camV()) < 1) return;
           this.camX = x;
           this.camY = y;
+          this.movedAt = Date.now();
           this.manual = true;
           cx.notify();
         })
