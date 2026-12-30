@@ -107,8 +107,7 @@ JetBrains Mono.
   about 10 km. To stop it, remove the requests in `ciel.js`; the sky then
   follows the clock alone.
 - The mod is over 100 MB, nearly all of it pictures.
-- An unofficial fan theme, not affiliated with or endorsed by Nintendo. The code
-  began as a version of World of Codecraft (MIT). See
+- The code began as a version of World of Codecraft (MIT). See
   [CREDITS](mods/kakariko/CREDITS.txt) before you reuse anything.
 - Block ids matter: the modes, the shortcuts and the pop-ups look for `gauche`,
   `arene`, `commande`, `place` and `place-immersion`.
