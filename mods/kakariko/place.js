@@ -200,7 +200,7 @@ export default class Place {
   standing(cx, units, sel, { land, look, night, geo }, now, on) {
     const box = new Map(this.poses), ice = frozen(land);
     this.betes.watch(cx, on);
-    const animals = [...this.betes.things(night, this.busy, ice), ...this.skulltula.things(cx, night && !this.fade ? land : null, on)];
+    const animals = [...this.betes.things(night, this.busy, ice, on), ...this.skulltula.things(cx, night && !this.fade ? land : null, on)];
     const covered = [...units.map((u) => room(u, box.get(u))), ...animals.map((t) => t.box).filter(Boolean)];
     return [
       ...units.map((u) => ({ z: u.y + 3, el: villager(u, this.deeds, { p: box.get(u), selected: u === sel, night, live: this.live, moving: on, now, busy: this.busy }) })),

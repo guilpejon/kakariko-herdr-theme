@@ -1,7 +1,8 @@
 // The animals. Each one wanders inside its own ground (x0, y0, x1, y1), pausing between walks.
 // Walks are native transitions; walk cycles are native opacity loops, so nothing redraws while they play.
 import { div, image, walk } from "./zoom.js";
-import { stop } from "./kit.js";
+import { seed, stop } from "./kit.js";
+import { HEAD, P as INK } from "./ui.js";
 import { CRIES, sound } from "./sons.js";
 import { BETES } from "./betes-data.js";
 const DIR = "mods/kakariko/art/betes";
@@ -46,6 +47,17 @@ export function frame(k, n, step, make) {
   return el;
 }
 
+/** Zzz over a sleeper's head: the letters come one by one and go again, with its breath. `A`: its sleeping picture. */
+function snore(a, A, left, live) {
+  const small = A.h < 22 ? 0.75 : 1, way = left ? -1 : 1, period = 4200 + (seed(a.id) % 1400); // each at its own pace
+  const letters = [[0, 0, 12, 0.12], [8, -9, 15, 0.36], [18, -21, 19, 0.6]].map(([x, y, size, from]) => { // from: when it comes, as a share of the breath
+    const z = div().absolute().left(way * (A.w * 0.32 + x * small) - (size * small) / 3).top(y * small).font_family(HEAD).font_weight(700).text_size(size * small).line_height(1).text_color(INK.paper).child("z");
+    return live ? z.loop("opacity", { from: -6 * from, to: 6 * (1 - from), period, easing: "linear" }) : z;
+  });
+  const top = -A.h - 11, el = div().id(`${a.id}-zzz-${live}`).absolute().left(0).top(top).w(0).h(0).children(letters);
+  return live ? el.loop("top", { from: top + 2, to: top - 2, period }) : el;
+}
+
 export class Betes {
   constructor(herd = HERD) { this.herd = herd; this.m = new Map(); this.timer = null; this.night = false; }
   watch(cx, on) {
@@ -68,7 +80,7 @@ export class Betes {
     Object.assign(m, { a: p.d === undefined ? p.b : m.b, b: p.b, anim: p.anim, left: p.left, t0: now, t1: now + ms });
     m.then = this.plan(a, m);
   }
-  things(night, busy, ice) {
+  things(night, busy, ice, live) {
     const now = Date.now();
     if (this.night && !night) // morning: the sleepers do not lie in
       for (const a of this.herd) { const m = this.m.get(a.id); if (m && a.night && m.a === m.b) m.t1 = Math.min(m.t1, now + rnd(...a.rest) * 1000); }
@@ -91,7 +103,7 @@ export class Betes {
           const P = BETES[a.sp][n], side = left ? "-l" : "", pic = (f) => image(`${DIR}/${a.sp}/${n}${f}${side}${night ? "-n" : ""}.png`).absolute().left(0).top(0).w(P.w).h(P.h);
           return div().id(`${a.id}-${n}${side}`).absolute().left(-P.w / 2).top(-P.h + 1).w(P.w).h(P.h).opacity(q ? 0 : 1)
             .children(Array.from({ length: P.n }, (_, i) => (q ? pic(i) : frame(i, P.n, step, pic))));
-        })));
+        })).children(name === "dort" ? [snore(a, A, m.left, live)] : []));
       return { z: at[1] + 3, el, box: { x: at[0] - A.w / 2, y: at[1] - A.h, w: A.w, h: A.h, fy: at[1] } };
     });
   }

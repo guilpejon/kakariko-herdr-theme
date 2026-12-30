@@ -83,7 +83,7 @@ If the weather cannot be reached for two hours, the village keeps to the time of
 
 ![Epona, horses, sheep, a cucco and her chicks, a fox, a cat, a dog and a beetle, each in its own corner of the village](docs/animals.webp)
 
-They graze, wander, peck and gallop on their own, and most of them sleep at night. Look up, too:
+They graze, wander, peck and gallop on their own, and most of them sleep at night, with a little Zzz over their heads. Look up, too:
 
 ![Flocks of birds cross the sky and pass behind the mountains](docs/birds.webp)
 
