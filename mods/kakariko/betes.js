@@ -80,11 +80,23 @@ export class Betes {
     Object.assign(m, { a: p.d === undefined ? p.b : m.b, b: p.b, anim: p.anim, left: p.left, t0: now, t1: now + ms });
     m.then = this.plan(a, m);
   }
+  /** Stops a walk half way. */
+  halt(m, now) {
+    const k = Math.max(0, (now - m.t0) / (m.t1 - m.t0)), at = m.a.map((v, i) => v + (m.b[i] - v) * k);
+    Object.assign(m, { a: at, b: at, anim: "repos", t0: now, t1: now });
+    m.then = { anim: "repos", left: m.left, b: at }; // a short rest first, then a new walk
+  }
+  /** live: false while animations are off, and then every animal is one still picture. */
   things(night, busy, ice, live) {
     const now = Date.now();
     if (this.night && !night) // morning: the sleepers do not lie in
       for (const a of this.herd) { const m = this.m.get(a.id); if (m && a.night && m.a === m.b) m.t1 = Math.min(m.t1, now + rnd(...a.rest) * 1000); }
     this.night = Boolean(night);
+    for (const m of this.m.values()) {
+      if (!live && m.a !== m.b && now < m.t1) this.halt(m, now); // animations off: it stops where it is
+      if (live && this.still && m.t1 < now) m.t1 = now + rnd(500, 6000); // on again: they do not all set out together
+    }
+    this.still = !live;
     return this.herd.filter((a) => !(ice && a.summer)).map((a) => {
       let m = this.m.get(a.id);
       if (!m) { const p = [rnd(a.area[0], a.area[2]), rnd(a.area[1], a.area[3])]; m = { a: p, b: p, t0: now, t1: now + rnd(500, 6000), anim: "repos", left: Math.random() < 0.5 }; m.then = this.plan(a, m); this.m.set(a.id, m); }
@@ -99,10 +111,10 @@ export class Betes {
         .child(div().absolute().left(-A.w * 0.34).top(a.summer ? -2 : -3).w(A.w * 0.68).h(a.summer ? 3 : 6).rounded_full().bg("#0c1c1040"))
         .child(div().when(Boolean(a.nom), (e) => e.id(`${a.id}-nom`).tooltip(a.nom)).when(Boolean(CRIES[a.sp]), (e) => e.id(`${a.id}-clic`).cursor_pointer().on_mouse_down("left", stop).on_click(() => sound(CRIES[a.sp]))).absolute().left(-A.w / 2).top(-A.h + 1).w(A.w).h(A.h))
         // this pose and the next one, unseen until its turn: a pose whose pictures come in cold leaves a gap of a few frames
-        .children(poses.map(([n, left], q) => {
+        .children((live ? poses : poses.slice(0, 1)).map(([n, left], q) => {
           const P = BETES[a.sp][n], side = left ? "-l" : "", pic = (f) => image(`${DIR}/${a.sp}/${n}${f}${side}${night ? "-n" : ""}.png`).absolute().left(0).top(0).w(P.w).h(P.h);
-          return div().id(`${a.id}-${n}${side}`).absolute().left(-P.w / 2).top(-P.h + 1).w(P.w).h(P.h).opacity(q ? 0 : 1)
-            .children(Array.from({ length: P.n }, (_, i) => (q ? pic(i) : frame(i, P.n, step, pic))));
+          return div().id(`${a.id}-${n}${side}-${live}`).absolute().left(-P.w / 2).top(-P.h + 1).w(P.w).h(P.h).opacity(q ? 0 : 1)
+            .children(!live ? [pic(0)] : Array.from({ length: P.n }, (_, i) => (q ? pic(i) : frame(i, P.n, step, pic))));
         })).children(name === "dort" ? [snore(a, A, m.left, live)] : []));
       return { z: at[1] + 3, el, box: { x: at[0] - A.w / 2, y: at[1] - A.h, w: A.w, h: A.h, fy: at[1] } };
     });

@@ -51,5 +51,6 @@ export function walk(id, at, to, t1, now, busy) {
   if (going && (leg !== s.leg || (s.z !== Z && !busy))) {
     Object.assign(s, { c0: cur, c1: [0, 1].map((i) => cur[i] + (to[i] - at[i]) * Z), t0: now, t1, leg, z: Z, dur: Math.max(16, t1 - now) });
   }
+  if (!going && s.t1 > now) Object.assign(s, { c0: cur, c1: cur, t0: now, t1: now, leg: "", dur: 16 }); // called off half way: the glide ends here
   return { base: [0, 1].map((i) => (at[i] * Z - cur[i]) / Z), inner: s.c1.map((c) => c / Z), dur: s.dur };
 }
