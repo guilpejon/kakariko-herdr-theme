@@ -10,6 +10,7 @@ import { WORLD } from "./monde-data.js";
 import { landShown } from "./ciel.js";
 import { pickCharacter } from "./choix.js";
 import { soundOn, toggleSound } from "./sons.js";
+import { appZoom } from "./zoom.js";
 
 export const WIDTH = 262; // the same as the project list, so both columns line up
 export const VIEW = "kakariko.view", GOTO = "kakariko.goto", MOVING = "kakariko.anim"; // what the blocks tell each other
@@ -20,7 +21,7 @@ function map(view, width, go) {
   const box = { left: view.cam * k, top: view.top * k, w: view.vw * k, h: Math.min(h, view.vh * k) };
   return div().relative().flex_none().p(5).bg(P.ink)
     .child(div().id("map").relative().w(w).h(h).overflow_hidden().cursor_pointer().tooltip("Click to look there")
-      .on_mouse_down("left", (e, cx) => { cx.stop_propagation(); const p = e.local_position; if (p) go({ x: p.x / k, y: p.y / k }, cx); })
+      .on_mouse_down("left", (e, cx) => { cx.stop_propagation(); const p = e.local_position, A = appZoom(); if (p) go({ x: p.x / (k * A), y: p.y / (k * A) }, cx); })
       .child(image(`mods/kakariko/art/monde/minicarte-${landShown()}.png`).w(w).h(h))
       .children(view.dots.map(([x, y, status]) => div().absolute().left(x * k - 4).top(y * k - 7).size(8).rounded_full().border_1().border_color(P.ink).bg(P[status] ?? P.cream)))
       .child(div().absolute().left(box.left).top(box.top).w(box.w).h(box.h).rounded(2).border_2().border_color(P.paper)))
@@ -50,13 +51,14 @@ function person(a) {
 export const villagePanel = (width, view, who, go) => panel("commande", heading("Map"), (column) => column.gap(6).child(map(view, width, go)).child(switches()).child(person(who)));
 
 export class Panel {
-  init() { this.w = WIDTH; }
+  init() { this.w = WIDTH; this.win = null; } // win: the width in window px
 
   render() {
+    if (this.win) this.w = this.win / appZoom();
     const f = focused(), here = f?.agent ?? f?.terminal, who = [...agents(), ...guards()].find((a) => a.address === here);
     const view = { cam: 0, top: 0, vw: WORLD.w, vh: WORLD.h, dots: [], ...shared(VIEW) };
     return div().id("panel").size_full()
-      .on_size_change((s, cx) => { if (Math.abs(s.width - this.w) > 1) { this.w = s.width; cx.notify(); } })
+      .on_size_change((s, cx) => { if (Math.abs(s.width - (this.win ?? 0)) > 1) { this.win = s.width; cx.notify(); } })
       .child(villagePanel(this.w, view, who, (p) => setShared(GOTO, { ...p, at: Date.now() })).size_full());
   }
 }

@@ -1,6 +1,6 @@
 // The village. Its land is painted (one set of pictures per sky); on it live the villagers, the animals, the water and the
 // lights, sorted by where their feet are. The view follows the villager of the session you are in, until you move it.
-import { div, image, setZoom, svg } from "./zoom.js";
+import { appZoom, div, image, setZoom, svg } from "./zoom.js";
 import { image as rawImage } from "gpui-kit";
 import { h_flex } from "gpui-base";
 import { agents, focused, props, setAgentOrder, setShared, shared } from "herdr";
@@ -45,6 +45,7 @@ const behind = (f, b) => b.fy > f.y && b.fy + 3 < f.z && b.x < f.x + f.w && f.x 
 export default class Place {
   init(_p, cx) {
     this.w = 1400;
+    this.win = null; // the size in window px; w and h come from it at each redraw
     this.walkers = new Walkers();
     this.deeds = new Deeds();
     this.cards = new Cards();
@@ -212,7 +213,8 @@ export default class Place {
   render(cx) {
     const now = Date.now(), shown = onShow(this.wide ? "place-immersion" : "place"), today = new Date(now);
     this.live = shared(MOVING) !== false;
-    const on = this.live && shown;
+    const on = this.live && shown, A = appZoom();
+    if (this.win) { this.w = this.win.width / A; this.h = this.win.height / A; }
 
     // the sky
     if (shown) { watchSky(cx); tellWeather(today); }
@@ -257,7 +259,7 @@ export default class Place {
 
     const go = (p, cx) => { this.take(p.x, p.y, vw, vh); cx.notify(); };
     const strip = h_flex().id("place").size_full().gap(EDGE).bg(P.back)
-      .on_size_change((s, cx) => { if (s.height !== this.h || Math.abs(s.width - this.w) > 8) { this.w = s.width; this.h = s.height; cx.notify(); } })
+      .on_size_change((s, cx) => { if (!this.win || s.height !== this.win.height || Math.abs(s.width - this.win.width) > 8) { this.win = s; cx.notify(); } })
       .children(this.wide ? [] : [villagePanel(WIDTH, view, sel?.a, go).flex_none().w(WIDTH).h_full()])
       .child(this.hands(div().id("vue").flex_1().h_full().relative().overflow_hidden().bg(look.back), pw, ph, Z) // the grass colour, so no seam shows between tiles
         .child(village).child(this.cards.view(list, this.live, pw - 20)).child(this.zoomBar(pw, ph)));
@@ -268,24 +270,25 @@ export default class Place {
 
   /** Drag to move the view. Up and down zooms at the pointer, sideways slides; a gesture keeps the kind it started with. */
   hands(el, pw, ph, Z) {
+    const A = appZoom(), ptr = (p) => p && { x: p.x / A, y: p.y / A }; // a pointer position, from window px
     const drop = (cx) => { if (this.drag) { this.drag = null; cx.notify(); } };
     return (this.drag ? el.cursor_grabbing() : el.cursor_grab())
-      .on_mouse_down("left", ({ position: p }, cx) => { this.drag = { x: p.x + this.left(pw / Z) * Z, y: p.y + this.top(ph / Z) * Z }; cx.notify(); }) // the point of the land that was grabbed
+      .on_mouse_down("left", ({ position }, cx) => { const p = ptr(position); this.drag = { x: p.x + this.left(pw / Z) * Z, y: p.y + this.top(ph / Z) * Z }; cx.notify(); }) // the point of the land that was grabbed
       .on_mouse_up("left", (_e, cx) => drop(cx)).on_hover((over, cx) => { if (!over) drop(cx); })
-      .on_mouse_move(({ position: p }, cx) => {
+      .on_mouse_move(({ position }, cx) => {
         if (!this.drag) return;
-        const x = this.left(pw / Z), y = this.top(ph / Z), kept = [this.camX, this.camY];
+        const p = ptr(position), x = this.left(pw / Z), y = this.top(ph / Z), kept = [this.camX, this.camY];
         this.camX = (this.drag.x - p.x) / Z; this.camY = (this.drag.y - p.y) / Z;
         if (Math.hypot(this.left(pw / Z) - x, this.top(ph / Z) - y) < 1) { [this.camX, this.camY] = kept; return; }
         this.manual = true; this.movedAt = Date.now();
         cx.notify();
       })
-      .on_pinch((e, cx) => { if (e.delta) this.zoomBy(1 + e.delta, e.local_position, pw, ph, cx); })
+      .on_pinch((e, cx) => { if (e.delta) this.zoomBy(1 + e.delta, ptr(e.local_position), pw, ph, cx); })
       .on_scroll_wheel(({ delta: { x, y }, local_position: at }, cx) => {
         if (!x && !y) return;
         if (!this.busy) this.gesture = Math.abs(x) > Math.abs(y) ? "slide" : "zoom";
-        if (this.gesture === "zoom" && y) this.zoomBy(Math.exp(between(-0.25, y * 0.004, 0.25)), at, pw, ph, cx);
-        if (this.gesture === "slide" && x) { this.camX = this.left(pw / this.z) - x / this.z; this.manual = true; this.hold(cx); cx.notify(); }
+        if (this.gesture === "zoom" && y) this.zoomBy(Math.exp(between(-0.25, y * 0.004, 0.25)), ptr(at), pw, ph, cx);
+        if (this.gesture === "slide" && x) { this.camX = this.left(pw / this.z) - x / (this.z * A); this.manual = true; this.hold(cx); cx.notify(); }
       });
   }
 
