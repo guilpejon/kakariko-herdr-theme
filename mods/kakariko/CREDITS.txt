@@ -7,7 +7,8 @@ The pop-ups (mods/kakariko-toast) are Herdr's own, slightly changed (Apache Lice
 
 Land, buildings, characters, animals, skies, fire, smoke, water, rain and snow: from image sheets supplied by the owner.
 Fonts: Alegreya Sans and Cinzel, under the SIL Open Font License (see fonts/).
-Sounds of the villagers, the rupees and the gold spider: synthesized for this theme.
+Sounds of the villagers, the rupees and the gold spider: synthesized for this theme. The clips in sons-prives/, which install.sh puts over
+the villagers' and the rupees', are from Nintendo's Zelda games and belong to Nintendo; no license here covers them.
 Horses, sheep, cuccos, chicks, cats, dog, doors and knocks: Joseph SARDIN, BigSoundBank.com (CC0), cut and mixed; the buildings' thumps add synthesized parts.
 Fox (sons/renard-*.mp3): "Red Fox barks, recorded at Pinbury Park, Gloucestershire, England", British Library, commons.wikimedia.org/wiki/File:Red_Fox_(Vulpes_vulpes)_(W1CDR0001529_BD12).ogg, cut, cleaned and pitched up; CC BY-SA 4.0, and so are these three files.
 Weather by Open-Meteo.com (CC BY 4.0). Approximate position by ipwho.is.

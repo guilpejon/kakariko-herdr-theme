@@ -102,7 +102,7 @@ To move or remove any of them, edit the lists at the top of `mods/kakariko/besti
 
 Epona lives in the meadow just south of the fountain. "Animations" under the map turns all movement off.
 
-Click a villager, an animal, a building, a rupee or the golden thing and you hear it. The **♪** button beside "Animations" turns the sounds off. To change a sound, put an MP3 with the same name as one in `mods/kakariko/sons` into a `sons-prives` folder next to `install.sh`, then run `./install.sh`. Git ignores that folder.
+Click a villager, an animal, a building, a rupee or the golden thing and you hear it. The **♪** button beside "Animations" turns the sounds off. To change a sound, put an MP3 with the same name as one in `mods/kakariko/sons` into the `sons-prives` folder next to `install.sh`, then run `./install.sh`.
 
 </details>
 

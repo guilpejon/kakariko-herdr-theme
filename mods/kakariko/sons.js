@@ -1,5 +1,5 @@
 // The village's sounds: the MP3s in sons/ (where they come from: CREDITS.txt). To change one, replace its file, or put yours in
-// sons-prives/ at the root of the repository: git ignores that folder and install.sh copies it over these.
+// sons-prives/ at the root of the repository: install.sh copies that folder over these.
 // Silent when the ♪ button under the map is off, and when Herdr's own sounds are off.
 import { playSound, setShared, settings, shared } from "herdr";
 const STORE = "kakariko.sound";
