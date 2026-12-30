@@ -1,7 +1,7 @@
 // The village's sounds: the MP3s in sons/ (where they come from: CREDITS.txt). To change one, replace its file, or put yours in
 // custom-sounds/ at the root of the repository: install.sh copies that folder over these.
-// Silent when the ♪ button under the map is off, and when Herdr's own sounds are off.
-import { playSound, setShared, settings, shared } from "herdr";
+// The ♪ button under the map is the only switch: Herdr's own sound setting is for its alerts.
+import { playSound, setShared, shared } from "herdr";
 const STORE = "kakariko.sound";
 /** How many versions a sound has (name-0, name-1…); the others have one file, without a number. */
 const TAKES = { link: 2, zelda: 2, malon: 2, saria: 2, darunia: 2, ruto: 2, anju: 2, cucco: 2, guru: 2, impa: 2, mouton: 2, poule: 2, poussin: 2, cheval: 2, chat: 2, chien: 2, renard: 3, batiment: 2, porte: 2 };
@@ -14,7 +14,7 @@ export const toggleSound = () => { const on = !soundOn(); setShared(STORE, on); 
 
 export function sound(name, force = false) {
   try {
-    if ((!force && !soundOn()) || settings()?.sounds?.enabled === false) return;
+    if (!force && !soundOn()) return;
     const n = TAKES[name];
     if (n) last[name] = ((last[name] ?? Math.floor(Math.random() * n)) + 1) % n;
     playSound(`mods/kakariko/sons/${name}${n ? `-${last[name]}` : ""}.mp3`);
