@@ -165,4 +165,14 @@ To update, run `git pull && ./install.sh`. The version it replaces is kept in `b
 
 Switch to another layout, then delete `mods/kakariko`, `layouts/Kakariko.*` and `themes/Kakariko.json` from Herdr's folder.
 
+## License
+
+The code is under the [MIT License](LICENSE). It does not cover:
+
+- The artwork, the images in `docs` and the clips in `custom-sounds`, which are not licensed for reuse.
+- The pop-ups in `mods/kakariko-toast`, adapted from Herdr ([Apache License 2.0](mods/kakariko-toast/LICENSE)).
+- The fonts and the third-party sounds, which keep their own licenses, listed in [CREDITS](mods/kakariko/CREDITS.txt).
+
+This is an unofficial fan project, not affiliated with or endorsed by Nintendo. The Legend of Zelda and its names and characters belong to Nintendo.
+
 Kakariko began as a version of [World of Codecraft](https://github.com/kevinpardo/world-of-codecraft) by Kevin Pardo ([MIT License](mods/kakariko/LICENSE-world-of-codecraft.txt)) and was rewritten since. See [CREDITS](mods/kakariko/CREDITS.txt).
