@@ -20,7 +20,7 @@ for m in kakariko kakariko-toast; do
   rm -rf "$home/mods/.$m-new"
   cp -R "$here/mods/$m" "$home/mods/.$m-new"
   # your own sounds: they replace the ones of the same name
-  if [ "$m" = kakariko ] && ls "$here"/sons-prives/*.mp3 >/dev/null 2>&1; then cp "$here"/sons-prives/*.mp3 "$home/mods/.$m-new/sons/"; fi
+  if [ "$m" = kakariko ] && ls "$here"/custom-sounds/*.mp3 >/dev/null 2>&1; then cp "$here"/custom-sounds/*.mp3 "$home/mods/.$m-new/sons/"; fi
   save "mods/$m"
   mv "$home/mods/.$m-new" "$home/mods/$m"
 done
